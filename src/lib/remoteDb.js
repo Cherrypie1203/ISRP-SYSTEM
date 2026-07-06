@@ -1,0 +1,146 @@
+// =============================================================
+//  SUPABASE ADAPTER
+//  Maps the app's camelCase objects to the Postgres schema and
+//  back. db.js keeps its synchronous in-memory API: on login we
+//  bootstrap the cache from Supabase (fetchAll), and every
+//  mutation is written through in the background (pushRow).
+// =============================================================
+import { createClient } from '@supabase/supabase-js'
+
+const URL = import.meta.env.VITE_SUPABASE_URL
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+const MODE = import.meta.env.VITE_DATA_MODE // optional override: 'local'
+
+export const supabase = URL && KEY ? createClient(URL, KEY) : null
+export const isRemote = () => !!supabase && MODE !== 'local'
+
+// ---------- row <-> app object mapping ----------
+// Exported (not just used internally) so these pure transforms can be
+// unit-tested for local/remote consistency without needing a live
+// Supabase project — see remoteDb.test.js.
+export const rowToUser = (r) => ({
+  id: r.id, email: r.email, name: r.full_name, role: r.role,
+  active: r.status !== 'inactive' && r.status !== 'suspended',
+  deptId: r.dept_id, position: r.position, employeeId: r.employee_id,
+  mustChangePassword: !!r.must_change_password,
+  createdAt: r.created_at,
+})
+export const userToRow = (u) => ({
+  id: u.id, email: u.email, full_name: u.name, role: u.role,
+  status: u.active === false ? 'inactive' : 'active',
+  dept_id: u.deptId || null, position: u.position || null, employee_id: u.employeeId || null,
+  must_change_password: !!u.mustChangePassword,
+})
+
+export const rowToDept = (r) => ({ id: r.id, name: r.name, college: r.college })
+
+export const rowToApp = (r) => ({
+  id: r.id, facultyId: r.faculty_id, facultyName: r.faculty_name, employeeId: r.employee_id,
+  deptId: r.dept_id, college: r.college,
+  currentRank: r.current_rank, rankCategory: r.rank_category,
+  academicYear: r.academic_year, stage: r.stage, status: r.application_status,
+  previousPoints: Number(r.previous_points) || 0,
+  previousByCriterion: r.previous_by_criterion || null,
+  criteria: r.criteria || { edu: [], work: [], prod: [], ter: [], growth: [], inst: [], ext: [] },
+  documents: r.documents || [], history: r.history || [],
+  evaluatorComments: r.evaluator_comments || [], borResolution: r.bor_resolution,
+  evaluationSnapshot: r.evaluation_snapshot || null,
+  createdAt: r.created_at, submittedAt: r.submitted_at,
+})
+export const appToRow = (a) => ({
+  id: a.id, faculty_id: a.facultyId, faculty_name: a.facultyName || null, employee_id: a.employeeId || null,
+  dept_id: a.deptId || null, college: a.college || null,
+  current_rank: a.currentRank || null, rank_category: a.rankCategory || null,
+  promotion_type: a.rankCategory || null,
+  academic_year: a.academicYear || null, stage: a.stage || 'draft', application_status: a.status || 'draft',
+  previous_points: Number(a.previousPoints) || 0,
+  previous_by_criterion: a.previousByCriterion || null,
+  criteria: a.criteria || null, documents: a.documents || [], history: a.history || [],
+  evaluator_comments: a.evaluatorComments || [], bor_resolution: a.borResolution || null,
+  evaluation_snapshot: a.evaluationSnapshot || null,
+  created_at: a.createdAt || new Date().toISOString(), submitted_at: a.submittedAt || null,
+})
+
+export const rowToNotif = (r) => ({
+  id: r.id, userId: r.user_id, title: r.title, message: r.message,
+  applicationId: r.related_entity_id, read: r.is_read, createdAt: r.created_at,
+})
+export const notifToRow = (n) => ({
+  id: n.id, user_id: n.userId, title: n.title, message: n.message,
+  related_entity_id: n.applicationId || null, is_read: !!n.read, created_at: n.createdAt,
+})
+
+export const rowToAudit = (r) => ({
+  id: r.id, userId: r.user_id, userName: r.user_name || 'System',
+  action: r.action, description: r.description, entityId: r.entity_id, createdAt: r.created_at,
+})
+export const auditToRow = (a) => ({
+  id: a.id, user_id: a.userId || null, user_name: a.userName || null,
+  action: a.action, description: a.description, entity_id: a.entityId || null, created_at: a.createdAt,
+})
+
+// ---------- bootstrap: pull everything this user may see ----------
+export async function fetchAll(profile) {
+  const [users, depts, apps, notifs, audit] = await Promise.all([
+    supabase.from('users').select('*'),
+    supabase.from('departments').select('*').order('name'),
+    supabase.from('promotion_applications').select('*').order('created_at', { ascending: false }),
+    supabase.from('notifications').select('*').eq('user_id', profile.id),
+    profile.role === 'admin' ? supabase.from('audit_logs').select('*') : Promise.resolve({ data: [] }),
+  ])
+  const firstError = [users, depts, apps, notifs, audit].find((r) => r.error)
+  if (firstError) throw new Error('Failed to load data: ' + firstError.error.message)
+  return {
+    users: (users.data || []).map(rowToUser),
+    departments: (depts.data || []).map(rowToDept),
+    applications: (apps.data || []).map(rowToApp),
+    notifications: (notifs.data || []).map(rowToNotif),
+    audit: (audit.data || []).map(rowToAudit),
+  }
+}
+
+// ---------- write-through ----------
+const MAPPERS = {
+  users: { table: 'users', toRow: userToRow },
+  applications: { table: 'promotion_applications', toRow: appToRow },
+  notifications: { table: 'notifications', toRow: notifToRow },
+  audit: { table: 'audit_logs', toRow: auditToRow },
+}
+
+export function pushRow(cacheTable, obj) {
+  const m = MAPPERS[cacheTable]
+  if (!m) return
+  supabase.from(m.table).upsert(m.toRow(obj)).then(({ error }) => {
+    if (error) console.error(`[supabase] failed to save ${cacheTable}:`, error.message)
+  })
+}
+
+// ---------- user creation (admin "Add user") ----------
+// Uses a secondary client so the admin's own session is not replaced
+// by the new account's session.
+export async function createAuthUser({ email, password, name, role, deptId, position, employeeId, mustChangePassword = true }) {
+  const temp = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+  const { data, error } = await temp.auth.signUp({
+    email, password,
+    options: {
+      data: {
+        name, role: role || 'faculty', dept_id: deptId || '',
+        position: position || '', employee_id: employeeId || '',
+        must_change_password: mustChangePassword,
+      },
+    },
+  })
+  if (error) throw new Error(error.message)
+  if (!data.user) throw new Error('Sign-up did not return a user.')
+  return {
+    id: data.user.id, email, name, role: role || 'faculty',
+    deptId: deptId || null, position: position || '', employeeId: employeeId || '',
+    mustChangePassword, active: true, createdAt: new Date().toISOString(),
+  }
+}
+
+// ---------- own-password change (Supabase hashes it server-side) ----------
+export async function changeAuthPassword(newPassword) {
+  const { error } = await supabase.auth.updateUser({ password: newPassword })
+  if (error) throw new Error(error.message)
+}

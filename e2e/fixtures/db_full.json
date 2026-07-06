@@ -1,0 +1,39 @@
+{
+  "users": [
+    { "id": "usr_cherry", "email": "cherrymaelandia720@gmail.com", "password": "demo1234", "name": "Cherry Mae T. Landia", "role": "faculty", "deptId": "dep_is", "position": "Instructor III", "active": true, "createdAt": "2024-01-01T00:00:00.000Z" },
+    { "id": "usr_chair", "email": "chair.is@msumarawi.edu.ph", "password": "demo1234", "name": "IS Department Chairperson", "role": "chair", "deptId": "dep_is", "position": "Chairperson, Department of Information Sciences", "active": true, "createdAt": "2024-01-01T00:00:00.000Z" },
+    { "id": "usr_dept", "email": "dean.cics@msumarawi.edu.ph", "password": "demo1234", "name": "Prof. Almayrah A. Tiburon", "role": "dean", "deptId": "dep_is", "position": "Dean", "active": true, "createdAt": "2024-01-01T00:00:00.000Z" },
+    { "id": "usr_ovcaa", "email": "ovcaa.staff@msumarawi.edu.ph", "password": "demo1234", "name": "Dr. Nida A. Ilupa", "role": "ovcaa", "position": "OVCAA", "active": true, "createdAt": "2024-01-01T00:00:00.000Z" },
+    { "id": "usr_capp", "email": "capp.chair@msumarawi.edu.ph", "password": "demo1234", "name": "Dr. Amerkhan G. Cabaro", "role": "capp", "position": "CAPP", "active": true, "createdAt": "2024-01-01T00:00:00.000Z" }
+  ],
+  "departments": [
+    { "id": "dep_is", "name": "Department of Information Sciences", "college": "College of Information and Computing Sciences" }
+  ],
+  "applications": [
+    {
+      "id": "app_cherry",
+      "facultyId": "usr_cherry",
+      "facultyName": "Cherry Mae T. Landia",
+      "employeeId": "20114",
+      "deptId": "dep_is",
+      "college": "College of Information and Computing Sciences",
+      "currentRank": "Instructor III",
+      "rankCategory": "Associate Professor",
+      "academicYear": "AY 2025–2026",
+      "previousPoints": 0,
+      "stage": "dept_review",
+      "status": "submitted",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "submittedAt": "2026-06-01T00:00:00.000Z",
+      "criteria": { "edu": [], "work": [], "prod": [], "ter": [], "growth": [], "inst": [], "ext": [] },
+      "documents": [
+        { "id": "doc1", "name": "TOR-Cherry.pdf", "type": "application/pdf", "size": 123456, "uploadedAt": "2026-06-01T00:00:00.000Z", "dataUrl": null, "itemId": null, "itemLabel": null }
+      ],
+      "evaluatorComments": [],
+      "history": []
+    }
+  ],
+  "notifications": [],
+  "audit": [],
+  "meta": { "seededAt": "2026-01-01T00:00:00.000Z", "version": 1 }
+}

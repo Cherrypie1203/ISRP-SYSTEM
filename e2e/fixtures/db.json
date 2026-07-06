@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "id": "usr_cherry",
+      "email": "cherrymaelandia720@gmail.com",
+      "password": "demo1234",
+      "name": "Cherry Mae T. Landia",
+      "role": "faculty",
+      "deptId": "dep_is",
+      "position": "Instructor III",
+      "active": true,
+      "createdAt": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "departments": [
+    { "id": "dep_is", "name": "Department of Information Sciences", "college": "College of Information and Computing Sciences" }
+  ],
+  "applications": [],
+  "notifications": [],
+  "audit": [],
+  "meta": { "seededAt": "2024-01-01T00:00:00.000Z", "version": 1 }
+}
