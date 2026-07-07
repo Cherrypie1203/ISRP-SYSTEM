@@ -16,11 +16,86 @@ const cid = () => 'c' + (++_c).toString(36) + Date.now().toString(36).slice(-3)
 // password for ALL demo accounts:
 export const DEMO_PASSWORD = 'demo1234'
 
-const DEPTS = [
-  { id: 'dep_is',  name: 'Department of Information Sciences', college: 'College of Information and Computing Sciences' },
-  { id: 'dep_cs',  name: 'Department of Computer Science',     college: 'College of Information and Computing Sciences' },
-  { id: 'dep_math',name: 'Department of Mathematics',          college: 'College of Natural Sciences and Mathematics' },
-  { id: 'dep_eng', name: 'Department of English',              college: 'College of Social Sciences and Humanities' },
+// Full MSU Main department list (real org chart), matching
+// supabase/migrations/007_departments_and_college_scoping.sql —
+// `college` values are the bare strings from data/colleges.js
+// (no "College of " prefix), so local and remote mode resolve
+// the same user's college identically.
+export const DEPTS = [
+  { id: 'dep_is', name: 'Information Sciences Department', college: 'Information and Computing Sciences' },
+  { id: 'dep_cs', name: 'Computing Sciences Department', college: 'Information and Computing Sciences' },
+  { id: 'dep_math', name: 'Mathematics Department', college: 'Natural Sciences and Mathematics' },
+  { id: 'dep_eng', name: 'English Department', college: 'Social Sciences and Humanities' },
+  // Agriculture
+  { id: 'dep_agribusiness', name: 'Agribusiness Management Department', college: 'Agriculture' },
+  { id: 'dep_agri_ext', name: 'Agricultural Education & Extension Department', college: 'Agriculture' },
+  { id: 'dep_animal_sci', name: 'Animal Science Department', college: 'Agriculture' },
+  { id: 'dep_grad_coa', name: 'Graduate (COA)', college: 'Agriculture' },
+  { id: 'dep_plant_sci', name: 'Plant Science Department', college: 'Agriculture' },
+  // Business Administration and Accountancy
+  { id: 'dep_accountancy', name: 'Accountancy Department', college: 'Business Administration and Accountancy' },
+  { id: 'dep_economics', name: 'Economics Department', college: 'Business Administration and Accountancy' },
+  { id: 'dep_grad_cbaa', name: 'Graduate (CBAA)', college: 'Business Administration and Accountancy' },
+  { id: 'dep_management', name: 'Management Department', college: 'Business Administration and Accountancy' },
+  { id: 'dep_marketing', name: 'Marketing Department', college: 'Business Administration and Accountancy' },
+  // Education
+  { id: 'dep_elem_teaching', name: 'Elementary Teaching Department', college: 'Education' },
+  { id: 'dep_grad_ced', name: 'Graduate (CED)', college: 'Education' },
+  { id: 'dep_home_econ', name: 'Home Economics Department', college: 'Education' },
+  { id: 'dep_sec_teaching', name: 'Secondary Teaching Department', college: 'Education' },
+  // Engineering
+  { id: 'dep_agri_eng', name: 'Agricultural Engineering Department', college: 'Engineering' },
+  { id: 'dep_chem_eng', name: 'Chemical Engineering Department', college: 'Engineering' },
+  { id: 'dep_civil_eng', name: 'Civil Engineering Department', college: 'Engineering' },
+  { id: 'dep_eee', name: 'Electrical & Electronic Engineering Department', college: 'Engineering' },
+  { id: 'dep_mech_eng', name: 'Mechanical Engineering Department', college: 'Engineering' },
+  // Division of Engineering Technology
+  { id: 'dep_grad_det', name: 'Graduate (Division of Engineering Technology)', college: 'Division of Engineering Technology' },
+  { id: 'dep_metal', name: 'Metal Department', college: 'Division of Engineering Technology' },
+  { id: 'dep_wood', name: 'Wood Department', college: 'Division of Engineering Technology' },
+  // Fisheries and Aquatic Sciences
+  { id: 'dep_fisheries', name: 'Fisheries Department', college: 'Fisheries and Aquatic Sciences' },
+  { id: 'dep_fisheries_tech', name: 'Fisheries Technology', college: 'Fisheries and Aquatic Sciences' },
+  // Forestry and Environmental Studies
+  { id: 'dep_env_studies', name: 'Environmental Studies Department', college: 'Forestry and Environmental Studies' },
+  { id: 'dep_forestry', name: 'Forestry Department', college: 'Forestry and Environmental Studies' },
+  { id: 'dep_grad_cfes', name: 'Graduate (CFES)', college: 'Forestry and Environmental Studies' },
+  // Health Sciences
+  { id: 'dep_grad_chs', name: 'Graduate (CHS)', college: 'Health Sciences' },
+  { id: 'dep_nursing', name: 'Nursing Department', college: 'Health Sciences' },
+  // Hospitality and Tourism Management
+  { id: 'dep_hospitality', name: 'Hospitality Management Department', college: 'Hospitality and Tourism Management' },
+  { id: 'dep_tourism', name: 'Tourism Management Department', college: 'Hospitality and Tourism Management' },
+  // King Faisal Center for Islamic, Arabic and Asian Studies
+  { id: 'dep_grad_kfciaas', name: 'Graduate (KFCIAAS)', college: 'King Faisal Center for Islamic, Arabic and Asian Studies' },
+  { id: 'dep_intl_relations', name: 'International Relations Department', college: 'King Faisal Center for Islamic, Arabic and Asian Studies' },
+  { id: 'dep_islamic_studies', name: 'Islamic Studies Department', college: 'King Faisal Center for Islamic, Arabic and Asian Studies' },
+  { id: 'dep_teaching_arabic', name: 'Teaching Arabic Department', college: 'King Faisal Center for Islamic, Arabic and Asian Studies' },
+  // Law and Medicine: single-unit colleges, one department each
+  { id: 'dep_law', name: 'Law Department', college: 'Law College/Department' },
+  { id: 'dep_medicine', name: 'Medicine Department', college: 'Medicine College/Department' },
+  // Natural Sciences and Mathematics
+  { id: 'dep_biology', name: 'Biology Department', college: 'Natural Sciences and Mathematics' },
+  { id: 'dep_chemistry', name: 'Chemistry Department', college: 'Natural Sciences and Mathematics' },
+  { id: 'dep_grad_cnsm', name: 'Graduate (CNSM)', college: 'Natural Sciences and Mathematics' },
+  { id: 'dep_physics', name: 'Physics Department', college: 'Natural Sciences and Mathematics' },
+  // Public Affairs
+  { id: 'dep_grad_studies_cpa', name: 'Graduate Studies', college: 'Public Affairs' },
+  { id: 'dep_public_admin', name: 'Public Administration Department', college: 'Public Affairs' },
+  { id: 'dep_social_work', name: 'Social Work Department', college: 'Public Affairs' },
+  { id: 'dep_sustainable_dev', name: 'Sustainable Community Development Department', college: 'Public Affairs' },
+  // Social Sciences and Humanities
+  { id: 'dep_comm_media', name: 'Communication & Media Studies Department', college: 'Social Sciences and Humanities' },
+  { id: 'dep_filipino', name: 'Filipino Department', college: 'Social Sciences and Humanities' },
+  { id: 'dep_history', name: 'History Department', college: 'Social Sciences and Humanities' },
+  { id: 'dep_lis', name: 'Library and Information Science Department', college: 'Social Sciences and Humanities' },
+  { id: 'dep_philosophy', name: 'Philosophy Department', college: 'Social Sciences and Humanities' },
+  { id: 'dep_polsci', name: 'Political Science Department', college: 'Social Sciences and Humanities' },
+  { id: 'dep_psychology', name: 'Psychology Department', college: 'Social Sciences and Humanities' },
+  { id: 'dep_sociology', name: 'Sociology Department', college: 'Social Sciences and Humanities' },
+  // Sports, Physical Education and Recreation
+  { id: 'dep_phys_ed', name: 'Physical Education Department', college: 'Sports, Physical Education and Recreation' },
+  { id: 'dep_grad_studies_sports', name: 'Graduate Studies Department', college: 'Sports, Physical Education and Recreation' },
 ]
 
 function item(code, description, points, extra = {}) {
@@ -151,7 +226,7 @@ export function buildSeed() {
     // 1) Vistal — fully evaluated & APPROVED (drives reports + sample evaluation)
     {
       id: 'app_vistal', facultyId: 'usr_vistal', facultyName: 'Jogie A. Vistal', employeeId: '15242',
-      deptId: 'dep_is', college: 'College of Information and Computing Sciences',
+      deptId: 'dep_is', college: 'Information and Computing Sciences',
       currentRank: 'Assistant Professor IV', rankCategory: 'Associate Professor',
       academicYear: 'AY 2022–2023', previousPoints: 0,
       stage: 'approved', status: 'approved',
@@ -183,7 +258,7 @@ export function buildSeed() {
     // 2) Dimaporo — at CAPP scoring (pending evaluator work)
     {
       id: 'app_dim', facultyId: 'usr_fac3', facultyName: 'Amina H. Dimaporo', employeeId: '18233',
-      deptId: 'dep_math', college: 'College of Natural Sciences and Mathematics',
+      deptId: 'dep_math', college: 'Natural Sciences and Mathematics',
       currentRank: 'Associate Professor II', rankCategory: 'Full Professor',
       academicYear: 'AY 2025–2026', previousPoints: 110,
       stage: 'capp_evaluation', status: 'under_review',
@@ -208,7 +283,7 @@ export function buildSeed() {
     // 3) Landia (the demo user) — submitted, awaiting Department endorsement
     {
       id: 'app_cherry', facultyId: 'usr_cherry', facultyName: 'Cherry Mae T. Landia', employeeId: '20114',
-      deptId: 'dep_is', college: 'College of Information and Computing Sciences',
+      deptId: 'dep_is', college: 'Information and Computing Sciences',
       currentRank: 'Instructor III', rankCategory: 'Associate Professor',
       academicYear: 'AY 2025–2026', previousPoints: 0,
       stage: 'dept_review', status: 'submitted',

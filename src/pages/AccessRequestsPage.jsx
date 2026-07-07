@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth.jsx'
 import { useToast } from '../lib/toast.jsx'
-import { getAccessRequests, getUserByEmail, addUser, updateAccessRequest, addNotification, getDepartmentById, logAudit } from '../lib/db.js'
+import { getAccessRequests, getUserByEmail, addUser, updateAccessRequest, addNotification, getDepartmentById, addDepartment, logAudit } from '../lib/db.js'
 import { ROLES } from '../lib/workflow.js'
 import { Badge } from '../components/ui.jsx'
 import emailService from '../services/emailService.js'
@@ -58,11 +58,22 @@ export default function AccessRequestsPage() {
 
   const accept = async (r) => {
     if (getUserByEmail(r.email)) return toast.error('An account with this email already exists.')
+    // Faculty/chair requests may name a department that isn't in the
+    // system yet (a college with no departments seeded) — create it now,
+    // once, so the account can be scoped to a real dept_id.
+    let deptId = r.deptId || null
+    if ((r.role === 'chair' || r.role === 'faculty') && !deptId && r.departmentName) {
+      try {
+        deptId = (await Promise.resolve(addDepartment(r.departmentName, r.college))).id
+      } catch (e) {
+        return toast.error('Could not create the department: ' + e.message)
+      }
+    }
     let newUser
     try {
       newUser = await Promise.resolve(addUser({
         name: r.name, email: r.email, role: r.role,
-        deptId: r.deptId || null, college: r.college || null,
+        deptId, college: r.college || null,
         employeeId: r.employeeId || '', position: '',
         password: DEMO_PASSWORD, mustChangePassword: true,
       }))
@@ -147,7 +158,15 @@ export default function AccessRequestsPage() {
                       <small className="muted">{timeAgo(r.createdAt)}</small>
                     </td>
                     <td><Badge tone="maroon">{ROLES[r.role]?.short || r.role}</Badge></td>
-                    <td><small>{r.college || getDepartmentById(r.deptId)?.name || '—'}</small></td>
+                    <td>
+                      <small>{r.college || '—'}</small>
+                      {(r.role === 'chair' || r.role === 'faculty') && (
+                        <><br /><small className="muted">
+                          {getDepartmentById(r.deptId)?.name || r.departmentName || '—'}
+                          {!r.deptId && r.departmentName && ' (new)'}
+                        </small></>
+                      )}
+                    </td>
                     <td style={{ maxWidth: 220 }}>
                       <small>{r.employeeId && <>Employee ID: <b>{r.employeeId}</b><br /></>}{r.details || <span className="muted">—</span>}</small>
                       {r.status === 'rejected' && r.reason && <><br /><small style={{ color: 'var(--red)' }}>Reason: {r.reason}</small></>}

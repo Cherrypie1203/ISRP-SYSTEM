@@ -13,7 +13,7 @@ export const DOCUMENT_CATEGORIES = [
   'Other',
 ]
 
-export const MAX_FILE_MB = 15
+export const MAX_FILE_MB = 2
 export const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg', 'image/webp']
 
 // Map raw Supabase/service errors to something a faculty member can act on.

@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useToast } from '../lib/toast.jsx'
-import { getDepartmentById, addApplication, saveApplication, logAudit } from '../lib/db.js'
+import { getDepartmentById, addApplication, saveApplication, logAudit, notifyReviewersForStage } from '../lib/db.js'
 import { CRITERIA } from '../data/isrpConfig.js'
 import { computeEvaluation } from '../lib/scoring.js'
 import { submitTargetStage, stageInfo } from '../lib/workflow.js'
@@ -98,6 +98,7 @@ export function useApplicationForm({ existing, user }) {
         { id: 'h' + Date.now() + 1, stage: target, action: 'submit', actor: user.name, role: user.role, note, at: new Date().toISOString() },
       ]
       logAudit(user, 'SUBMIT', `Submitted application for ${form.rankCategory}`, app.id)
+      notifyReviewersForStage(target, app)
     } else {
       app.stage = app.stage || 'draft'; app.status = app.status === 'submitted' ? app.status : 'draft'
       if (!app.history?.length) app.history = [{ id: 'h' + Date.now(), stage: 'draft', action: 'created', actor: user.name, role: 'faculty', note: 'Application created', at: new Date().toISOString() }]

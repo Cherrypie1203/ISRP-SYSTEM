@@ -22,6 +22,7 @@ export const rowToUser = (r) => ({
   id: r.id, email: r.email, name: r.full_name, role: r.role,
   active: r.status !== 'inactive' && r.status !== 'suspended',
   deptId: r.dept_id, position: r.position, employeeId: r.employee_id,
+  college: r.college || null,
   mustChangePassword: !!r.must_change_password,
   createdAt: r.created_at,
 })
@@ -29,10 +30,12 @@ export const userToRow = (u) => ({
   id: u.id, email: u.email, full_name: u.name, role: u.role,
   status: u.active === false ? 'inactive' : 'active',
   dept_id: u.deptId || null, position: u.position || null, employee_id: u.employeeId || null,
+  college: u.college || null,
   must_change_password: !!u.mustChangePassword,
 })
 
 export const rowToDept = (r) => ({ id: r.id, name: r.name, college: r.college })
+export const deptToRow = (d) => ({ id: d.id, name: d.name, college: d.college || null })
 
 export const rowToApp = (r) => ({
   id: r.id, facultyId: r.faculty_id, facultyName: r.faculty_name, employeeId: r.employee_id,
@@ -79,16 +82,31 @@ export const auditToRow = (a) => ({
   action: a.action, description: a.description, entity_id: a.entityId || null, created_at: a.createdAt,
 })
 
+export const rowToAccessRequest = (r) => ({
+  id: r.id, name: r.name, email: r.email, role: r.role, college: r.college,
+  deptId: r.dept_id, departmentName: r.department_name, employeeId: r.employee_id, details: r.details, status: r.status,
+  reason: r.reason, reviewedBy: r.reviewed_by, reviewedAt: r.reviewed_at, createdAt: r.created_at,
+})
+export const accessRequestToRow = (r) => ({
+  id: r.id, name: r.name, email: r.email, role: r.role, college: r.college || null,
+  dept_id: r.deptId || null, department_name: r.departmentName || null,
+  employee_id: r.employeeId || null, details: r.details || null,
+  status: r.status || 'pending', reason: r.reason || null,
+  reviewed_by: r.reviewedBy || null, reviewed_at: r.reviewedAt || null, created_at: r.createdAt,
+})
+
 // ---------- bootstrap: pull everything this user may see ----------
 export async function fetchAll(profile) {
-  const [users, depts, apps, notifs, audit] = await Promise.all([
+  const isAdmin = profile.role === 'admin'
+  const [users, depts, apps, notifs, audit, accessRequests] = await Promise.all([
     supabase.from('users').select('*'),
     supabase.from('departments').select('*').order('name'),
     supabase.from('promotion_applications').select('*').order('created_at', { ascending: false }),
     supabase.from('notifications').select('*').eq('user_id', profile.id),
-    profile.role === 'admin' ? supabase.from('audit_logs').select('*') : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from('audit_logs').select('*') : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.from('access_requests').select('*').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
   ])
-  const firstError = [users, depts, apps, notifs, audit].find((r) => r.error)
+  const firstError = [users, depts, apps, notifs, audit, accessRequests].find((r) => r.error)
   if (firstError) throw new Error('Failed to load data: ' + firstError.error.message)
   return {
     users: (users.data || []).map(rowToUser),
@@ -96,6 +114,7 @@ export async function fetchAll(profile) {
     applications: (apps.data || []).map(rowToApp),
     notifications: (notifs.data || []).map(rowToNotif),
     audit: (audit.data || []).map(rowToAudit),
+    accessRequests: (accessRequests.data || []).map(rowToAccessRequest),
   }
 }
 
@@ -105,6 +124,8 @@ const MAPPERS = {
   applications: { table: 'promotion_applications', toRow: appToRow },
   notifications: { table: 'notifications', toRow: notifToRow },
   audit: { table: 'audit_logs', toRow: auditToRow },
+  access_requests: { table: 'access_requests', toRow: accessRequestToRow },
+  departments: { table: 'departments', toRow: deptToRow },
 }
 
 export function pushRow(cacheTable, obj) {
@@ -118,13 +139,13 @@ export function pushRow(cacheTable, obj) {
 // ---------- user creation (admin "Add user") ----------
 // Uses a secondary client so the admin's own session is not replaced
 // by the new account's session.
-export async function createAuthUser({ email, password, name, role, deptId, position, employeeId, mustChangePassword = true }) {
+export async function createAuthUser({ email, password, name, role, deptId, college, position, employeeId, mustChangePassword = true }) {
   const temp = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } })
   const { data, error } = await temp.auth.signUp({
     email, password,
     options: {
       data: {
-        name, role: role || 'faculty', dept_id: deptId || '',
+        name, role: role || 'faculty', dept_id: deptId || '', college: college || '',
         position: position || '', employee_id: employeeId || '',
         must_change_password: mustChangePassword,
       },
@@ -134,7 +155,7 @@ export async function createAuthUser({ email, password, name, role, deptId, posi
   if (!data.user) throw new Error('Sign-up did not return a user.')
   return {
     id: data.user.id, email, name, role: role || 'faculty',
-    deptId: deptId || null, position: position || '', employeeId: employeeId || '',
+    deptId: deptId || null, college: college || null, position: position || '', employeeId: employeeId || '',
     mustChangePassword, active: true, createdAt: new Date().toISOString(),
   }
 }

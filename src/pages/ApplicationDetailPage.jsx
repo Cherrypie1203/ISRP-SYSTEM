@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth.jsx'
 import { useToast } from '../lib/toast.jsx'
-import { getApplicationById, saveApplication, logAudit, addNotification, getUserCollege } from '../lib/db.js'
+import { getApplicationById, saveApplication, logAudit, addNotification, notifyReviewersForStage, getUserCollege } from '../lib/db.js'
 import { CRITERIA } from '../data/isrpConfig.js'
 import { computeEvaluation } from '../lib/scoring.js'
 import { availableAction, scopeFilter, canReviewDocuments, canVerifyDocuments as canVerifyDocumentsFn, canComment, canViewApplication } from '../lib/workflow.js'
@@ -75,7 +75,7 @@ export default function ApplicationDetailPage() {
     persist(fresh)
     logAudit(user, action.action.toUpperCase(), `${action.verb} — ${app.facultyName}`, app.id)
     notifyFaculty('Application update', `Your application was ${action.verb}.`)
-    // notify next reviewer pool generically via audit only (no per-user routing needed for demo)
+    notifyReviewersForStage(to, fresh)
     toast.success(`Application ${action.verb}.`)
     if (action.action === 'approve') toast.success('🎉 Promotion recorded!')
   }

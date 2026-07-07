@@ -6,8 +6,9 @@
 import { describe, it, expect } from 'vitest'
 import {
   supabase, isRemote,
-  rowToUser, userToRow, rowToDept, rowToApp, appToRow,
+  rowToUser, userToRow, rowToDept, deptToRow, rowToApp, appToRow,
   rowToNotif, notifToRow, rowToAudit, auditToRow,
+  rowToAccessRequest, accessRequestToRow,
 } from './remoteDb.js'
 
 describe('local vs remote mode resolution', () => {
@@ -57,12 +58,25 @@ describe('user row <-> app object mapping', () => {
     expect(userToRow({ active: false }).status).toBe('inactive')
     expect(userToRow({ active: true }).status).toBe('active')
   })
+  it('round-trips a college-scoped user (dean) with no deptId', () => {
+    // Deans aren't tied to one department — college must survive the round
+    // trip on its own, independent of dept_id (see migration 007: users
+    // needed a direct `college` column for exactly this case).
+    const dean = { id: 'u2', email: 'dean.cics@msumarawi.edu.ph', name: 'Dean', role: 'dean', active: true, college: 'Information and Computing Sciences' }
+    const back = rowToUser(userToRow(dean))
+    expect(back.college).toBe('Information and Computing Sciences')
+    expect(back.deptId).toBeFalsy()
+  })
 })
 
 describe('department row mapping', () => {
   it('passes through id/name/college unchanged', () => {
     const row = { id: 'd1', name: 'Department of Information Sciences', college: 'College of ICS' }
     expect(rowToDept(row)).toEqual(row)
+  })
+  it('round-trips a newly-created department', () => {
+    const dept = { id: 'd2', name: 'Nursing Department', college: 'Health Sciences' }
+    expect(rowToDept(deptToRow(dept))).toEqual(dept)
   })
 })
 
@@ -126,5 +140,39 @@ describe('notification and audit row mapping', () => {
   })
   it('an audit row with no user_name falls back to "System"', () => {
     expect(rowToAudit({}).userName).toBe('System')
+  })
+})
+
+describe('access request row <-> app object mapping', () => {
+  it('round-trips a freshly-submitted pending request', () => {
+    const r = {
+      id: 'req1', name: 'Juan Dela Cruz', email: 'juan@msumarawi.edu.ph', role: 'chair',
+      college: 'College of Information and Computing Sciences', deptId: 'dep_is',
+      employeeId: '15242', details: 'New chair appointment', status: 'pending', createdAt: '2026-01-01',
+    }
+    const back = rowToAccessRequest(accessRequestToRow(r))
+    expect(back).toMatchObject(r)
+    expect(back.reviewedBy).toBeNull()
+    expect(back.reviewedAt).toBeNull()
+    expect(back.reason).toBeNull()
+  })
+  it('round-trips a chair request naming a department that is not in the system yet', () => {
+    const r = {
+      id: 'req3', name: 'Dr. Bai', email: 'bai@msumarawi.edu.ph', role: 'chair',
+      college: 'Health Sciences', deptId: null, departmentName: 'Department of Midwifery',
+      employeeId: '30021', details: '', status: 'pending', createdAt: '2026-01-01',
+    }
+    const back = rowToAccessRequest(accessRequestToRow(r))
+    expect(back.deptId).toBeFalsy()
+    expect(back.departmentName).toBe('Department of Midwifery')
+  })
+  it('round-trips a reviewed (rejected) request', () => {
+    const r = {
+      id: 'req2', name: 'Ana Reyes', email: 'ana@gmail.com', role: 'faculty', college: 'College of Natural Sciences and Mathematics',
+      employeeId: '99001', details: null, status: 'rejected', reason: 'Could not verify employee ID',
+      reviewedBy: 'System Administrator', reviewedAt: '2026-01-02', createdAt: '2026-01-01',
+    }
+    const back = rowToAccessRequest(accessRequestToRow(r))
+    expect(back).toMatchObject(r)
   })
 })

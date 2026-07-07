@@ -7,8 +7,9 @@
 //  Mode: supabase when VITE_SUPABASE_URL/ANON_KEY are set
 //  (override with VITE_DATA_MODE=local for offline demos).
 // =============================================================
-import { buildSeed, DEMO_PASSWORD } from '../data/seed.js'
+import { buildSeed, DEMO_PASSWORD, DEPTS } from '../data/seed.js'
 import { isRemote, fetchAll, pushRow } from './remoteDb.js'
+import { STAGES } from './workflow.js'
 
 export const REMOTE = isRemote()
 
@@ -49,6 +50,21 @@ function migrate(db) {
     })
     changed = true
   }
+  // Bring the department list up to date with the real MSU org chart
+  // (seed.js's DEPTS, matching supabase/migrations/007) — merge by id so
+  // any departments an admin has since created via addDepartment() are
+  // kept, not overwritten. Without this, a browser that already had demo
+  // data persisted before DEPTS grew from 4 to ~59 departments would stay
+  // stuck on the old, incomplete list forever (buildSeed() only runs for
+  // a *fresh* localStorage, migrate() runs on every load after that).
+  db.departments = db.departments || []
+  DEPTS.forEach((d) => {
+    const existing = db.departments.find((x) => x.id === d.id)
+    if (!existing) { db.departments.push({ ...d }); changed = true }
+    else if (existing.name !== d.name || existing.college !== d.college) {
+      existing.name = d.name; existing.college = d.college; changed = true
+    }
+  })
   return changed
 }
 
@@ -151,6 +167,16 @@ export function updateAccessRequest(id, patch) {
 // ---------- Departments ----------
 export const getDepartments = () => [...table('departments')]
 export const getDepartmentById = (id) => table('departments').find((d) => d.id === id)
+export const getDepartmentsByCollege = (college) => table('departments').filter((d) => d.college === college)
+// Used when an admin approves a chair access request for a department that
+// isn't in the picker yet (e.g. a college with no seeded departments) —
+// creates it once, matched by name+college so re-approving never duplicates.
+export function addDepartment(name, college) {
+  const existing = table('departments').find((d) => d.name === name && d.college === college)
+  if (existing) return existing
+  const dept = { id: uid('dep'), name, college }
+  table('departments').push(dept); sync('departments', dept); return dept
+}
 // Resolve the college a user belongs to (via their department, or the
 // college stored on accounts created from access requests).
 export const getUserCollege = (u) => getDepartmentById(u?.deptId)?.college || u?.college || ''
@@ -203,6 +229,25 @@ export function markAllRead(userId) {
   table('notifications').forEach((n) => {
     if (n.userId === userId && !n.read) { n.read = true; sync('notifications', n) }
   })
+}
+
+// Notify every holder of the role responsible for the stage an application
+// just entered — scoped the same way the dashboard/queue already scope
+// their view (chair by department, dean by college, everyone else
+// system-wide). Shared by the initial submit (useApplicationForm.js) and
+// every later advance (ApplicationDetailPage.jsx) so both paths notify
+// reviewers identically instead of only the applicant hearing anything.
+export function notifyReviewersForStage(stageKey, app) {
+  const roleForStage = STAGES.find((s) => s.key === stageKey)?.role
+  if (!roleForStage) return
+  getUsers()
+    .filter((u) => {
+      if (u.role !== roleForStage) return false
+      if (roleForStage === 'chair') return u.deptId === app.deptId
+      if (roleForStage === 'dean') return getUserCollege(u) === app.college
+      return true
+    })
+    .forEach((r) => addNotification(r.id, 'Application awaiting your review', `${app.facultyName}'s application (${app.rankCategory}) is now awaiting your review.`, app.id))
 }
 
 // ---------- Audit log ----------
