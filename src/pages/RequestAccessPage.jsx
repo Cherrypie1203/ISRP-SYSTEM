@@ -79,10 +79,16 @@ export default function RequestAccessPage() {
     getUsers().filter((u) => u.role === 'admin').forEach((a) =>
       addNotification(a.id, 'New access request', `${req.name} requested ${ROLES[req.role].label} access.`))
 
-    // One-click review links: clicking in Gmail opens the ISRP app, which
-    // asks the admin to sign in (if needed) and then completes the action.
+    // Reject always opens the app (a reason has to be typed, so it can't be
+    // one-click). Approve is truly one-click in remote mode — server.js
+    // mints a signed link that completes the action on its own; only
+    // meaningful once the request actually exists in the real database, so
+    // local mode keeps the old in-app link (nothing to click through to
+    // otherwise). Falls back to the in-app link if minting fails for any
+    // reason (backend not configured/reachable yet).
     const origin = window.location.origin
-    const approveUrl = `${origin}/access-requests?action=approve&req=${req.id}`
+    const inAppApproveUrl = `${origin}/access-requests?action=approve&req=${req.id}`
+    const approveUrl = (REMOTE && await emailService.mintApproveLink(req.id)) || inAppApproveUrl
     const rejectUrl = `${origin}/access-requests?action=reject&req=${req.id}`
     const btn = (url, label, bg) =>
       `<a href="${url}" style="display:inline-block;padding:10px 22px;margin-right:10px;border-radius:8px;background:${bg};color:#ffffff;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif">${label}</a>`
