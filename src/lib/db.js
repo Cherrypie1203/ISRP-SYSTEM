@@ -85,9 +85,19 @@ export function clearCache() {
 }
 
 // Persist one changed row: localStorage snapshot in local mode,
-// background upsert to Supabase in remote mode.
-function sync(tableName, row) {
-  if (REMOTE) pushRow(tableName, row)
+// background write to Supabase in remote mode. `isNew` must be true for a
+// genuinely brand-new row (never call with an existing row's id) — Postgres
+// requires SELECT privilege on a table for *any* `ON CONFLICT` clause
+// (which upsert() always uses, `DO UPDATE` or `DO NOTHING`), regardless of
+// what the caller actually reads back. That silently breaks every insert
+// from a role with no SELECT rights on the table — e.g. anon submitting an
+// access request (by design, only admins may read that table), or any
+// non-admin logging an audit entry (only admins may read audit_logs), or
+// notifying a *different* user (notifications' SELECT policy only covers
+// your own rows). A plain insert() has no ON CONFLICT clause and sidesteps
+// this entirely, so real creates must use it — see pushRow() in remoteDb.js.
+function sync(tableName, row, isNew = false) {
+  if (REMOTE) pushRow(tableName, row, isNew)
   else persistLocal()
 }
 
@@ -157,7 +167,7 @@ export const getOpenAccessRequestByEmail = (email) =>
     r.email.toLowerCase() === String(email).toLowerCase() && (r.status === 'pending' || r.status === 'deferred'))
 export function addAccessRequest(req) {
   const r = { id: uid('req'), status: 'pending', createdAt: new Date().toISOString(), ...req }
-  table('accessRequests').push(r); sync('access_requests', r); return r
+  table('accessRequests').push(r); sync('access_requests', r, true); return r
 }
 export function updateAccessRequest(id, patch) {
   const r = table('accessRequests').find((x) => x.id === id); if (!r) return null
@@ -175,7 +185,7 @@ export function addDepartment(name, college) {
   const existing = table('departments').find((d) => d.name === name && d.college === college)
   if (existing) return existing
   const dept = { id: uid('dep'), name, college }
-  table('departments').push(dept); sync('departments', dept); return dept
+  table('departments').push(dept); sync('departments', dept, true); return dept
 }
 // Resolve the college a user belongs to (via their department, or the
 // college stored on accounts created from access requests).
@@ -202,7 +212,7 @@ export function addApplication(a) {
     borResolution: null,
     ...a,
   }
-  table('applications').push(app); sync('applications', app); return app
+  table('applications').push(app); sync('applications', app, true); return app
 }
 export function updateApplication(id, patch) {
   const a = getApplicationById(id); if (!a) return null
@@ -219,7 +229,7 @@ export const getNotifications = (userId) =>
   table('notifications').filter((n) => n.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 export function addNotification(userId, title, message, applicationId = null) {
   const n = { id: uid('ntf'), userId, title, message, applicationId, read: false, createdAt: new Date().toISOString() }
-  table('notifications').push(n); sync('notifications', n); return n
+  table('notifications').push(n); sync('notifications', n, true); return n
 }
 export function markNotificationRead(id) {
   const n = table('notifications').find((x) => x.id === id)
@@ -261,5 +271,5 @@ export function logAudit(user, action, description, entityId = null) {
     action, description, entityId,
     createdAt: new Date().toISOString(),
   }
-  table('audit').push(e); sync('audit', e); return e
+  table('audit').push(e); sync('audit', e, true); return e
 }

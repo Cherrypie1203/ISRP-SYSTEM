@@ -11,7 +11,14 @@ const URL = import.meta.env.VITE_SUPABASE_URL
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const MODE = import.meta.env.VITE_DATA_MODE // optional override: 'local'
 
-export const supabase = URL && KEY ? createClient(URL, KEY) : null
+// upsert()/insert() default to requesting the written row back (needs a
+// matching SELECT policy), but pushRow() below only ever checks `error` —
+// it never reads the returned data. That default silently breaks any write
+// from a role with no SELECT rights on the table (e.g. `access_requests`,
+// anon-insert-only by design — was failing every real request submission
+// in remote mode until this fix). No code using this client chains
+// `.select()` after a write, so forcing minimal here is safe everywhere.
+export const supabase = URL && KEY ? createClient(URL, KEY, { global: { headers: { Prefer: 'return=minimal' } } }) : null
 export const isRemote = () => !!supabase && MODE !== 'local'
 
 // ---------- row <-> app object mapping ----------
@@ -128,10 +135,22 @@ const MAPPERS = {
   departments: { table: 'departments', toRow: deptToRow },
 }
 
-export function pushRow(cacheTable, obj) {
+export function pushRow(cacheTable, obj, isNew = false) {
   const m = MAPPERS[cacheTable]
   if (!m) return
-  supabase.from(m.table).upsert(m.toRow(obj)).then(({ error }) => {
+  const row = m.toRow(obj)
+  // A genuinely new row must use plain insert(), not upsert(): upsert()
+  // always emits an ON CONFLICT clause (DO UPDATE or, with
+  // ignoreDuplicates, DO NOTHING), and Postgres requires SELECT privilege
+  // on the table for *either* — regardless of Prefer:return — since it has
+  // to check for a conflicting row either way. That breaks every create
+  // from a role with no SELECT rights on the table (anon submitting an
+  // access request; any non-admin logging an audit entry; notifying a
+  // different user than yourself). Plain insert() has no ON CONFLICT
+  // clause and never hits this. Updates keep using upsert() since those
+  // callers already have the SELECT rights their own row's policy grants.
+  const query = isNew ? supabase.from(m.table).insert(row) : supabase.from(m.table).upsert(row)
+  query.then(({ error }) => {
     if (error) console.error(`[supabase] failed to save ${cacheTable}:`, error.message)
   })
 }
