@@ -5,7 +5,7 @@ import { useToast } from '../lib/toast.jsx'
 import { getApplicationById, saveApplication, logAudit, addNotification, notifyReviewersForStage, getUserCollege } from '../lib/db.js'
 import { CRITERIA } from '../data/isrpConfig.js'
 import { computeEvaluation } from '../lib/scoring.js'
-import { availableAction, scopeFilter, canReviewDocuments, canVerifyDocuments as canVerifyDocumentsFn, canComment, canViewApplication } from '../lib/workflow.js'
+import { availableAction, scopeFilter, canReviewDocuments, canVerifyDocuments as canVerifyDocumentsFn, canComment, canViewApplication, stageInfo } from '../lib/workflow.js'
 import { Stepper, StageBadge } from '../components/ui.jsx'
 import { useDocumentVerification } from '../hooks/useDocumentVerification.js'
 import ActionBanner from '../components/application-detail/ActionBanner.jsx'
@@ -114,6 +114,25 @@ export default function ApplicationDetailPage() {
 
   return (
     <>
+      {/* Printed report header — shown ONLY on the printout (the on-screen
+          page-head below is no-print). Gives the sheet a proper report
+          title and the applicant's profile, so a printed summary is
+          self-identifying instead of starting straight at the criteria. */}
+      <div className="print-only print-report">
+        <div className="print-report-title">Mindanao State University – Marawi City</div>
+        <div className="print-report-sub">Integrated Scheme for Ranking and Promotion (ISRP) · Faculty Evaluation Summary</div>
+        <div className="print-report-profile">
+          <div><span>Faculty</span><b>{app.facultyName}</b></div>
+          <div><span>Employee ID</span><b>{app.employeeId || '—'}</b></div>
+          <div><span>College</span><b>{app.college}</b></div>
+          <div><span>Current Rank</span><b>{app.currentRank}</b></div>
+          <div><span>Applying For</span><b>{app.rankCategory}</b></div>
+          <div><span>Academic Year</span><b>{app.academicYear}</b></div>
+          <div><span>Workflow Stage</span><b>{stageInfo(app.stage).label}</b></div>
+          {app.borResolution && <div><span>BOR Resolution</span><b>{app.borResolution.number}</b></div>}
+        </div>
+      </div>
+
       <div className="page-head no-print">
         <div>
           <Link to={isOwner || user.role === 'faculty' || user.role === 'admin' ? '/applications' : '/queue'} className="muted" style={{ fontSize: '.85rem' }}>← Back</Link>
@@ -139,7 +158,10 @@ export default function ApplicationDetailPage() {
       />
 
       <div className="grid-2-wide">
-        <div>
+        {/* Screen-only: the detailed item list, documents and comments.
+            The printed summary uses the Evaluation Summary panel instead,
+            so the criteria aren't listed twice on paper. */}
+        <div className="no-print">
           <CriteriaScoring
             CRITERIA={CRITERIA} app={app} draftCriteria={draftCriteria} scoring={scoring}
             updScore={updScore} docsForItem={docsForItem} isOwner={isOwner} canReview={canReview}
@@ -163,7 +185,9 @@ export default function ApplicationDetailPage() {
             <Link to={`/applications/${app.id}/edit`} className="btn btn-gold btn-block mb no-print">Edit & resubmit</Link>
           )}
 
-          <WorkflowHistoryPanel app={app} />
+          <div className="no-print">
+            <WorkflowHistoryPanel app={app} />
+          </div>
         </div>
       </div>
     </>

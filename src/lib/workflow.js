@@ -21,15 +21,18 @@ export const ROLES = {
 export const DUAL_ROLES = ['chair', 'dean']
 
 // Ordered workflow stages. `role` is who acts while the application sits here.
+// `label` = full heading text, `short` = terse stepper label, `badge` = the
+// canonical status-badge text. All stage wording lives here so headings,
+// steppers and StageBadge can't drift apart (see StageBadge in ui.jsx).
 export const STAGES = [
-  { key: 'draft',            label: 'Draft',                 role: 'faculty', short: 'Draft' },
-  { key: 'dept_review',      label: 'Department Endorsement (Chairperson)', role: 'chair', short: 'Dept Chair' },
-  { key: 'college_review',   label: 'College Endorsement (Dean)', role: 'dean', short: 'Dean' },
-  { key: 'ovcaa_review',     label: 'OVCAA Completeness Check', role: 'ovcaa', short: 'OVCAA' },
-  { key: 'capp_evaluation',  label: 'CAPP Evaluation & Scoring', role: 'capp', short: 'CAPP Scoring' },
-  { key: 'apc_review',       label: 'APC / USAPP Ranking',   role: 'apc',   short: 'APC/USAPP' },
-  { key: 'bor_approval',     label: 'Board of Regents Approval', role: 'bor', short: 'BOR' },
-  { key: 'approved',         label: 'Approved / Promoted',   role: null,    short: 'Approved' },
+  { key: 'draft',            label: 'Draft',                 role: 'faculty', short: 'Draft',       badge: 'Draft' },
+  { key: 'dept_review',      label: 'Department Endorsement (Chairperson)', role: 'chair', short: 'Dept Chair', badge: 'Dept Chair Review' },
+  { key: 'college_review',   label: 'College Endorsement (Dean)', role: 'dean', short: 'Dean',     badge: 'College Dean Review' },
+  { key: 'ovcaa_review',     label: 'OVCAA Completeness Check', role: 'ovcaa', short: 'OVCAA',      badge: 'OVCAA Review' },
+  { key: 'capp_evaluation',  label: 'CAPP Evaluation & Scoring', role: 'capp', short: 'CAPP Scoring', badge: 'CAPP Evaluation' },
+  { key: 'apc_review',       label: 'APC / USAPP Ranking',   role: 'apc',   short: 'APC/USAPP',   badge: 'APC / USAPP Review' },
+  { key: 'bor_approval',     label: 'Board of Regents Approval', role: 'bor', short: 'BOR',        badge: 'For BOR Approval' },
+  { key: 'approved',         label: 'Approved / Promoted',   role: null,    short: 'Approved',    badge: 'Approved' },
 ]
 
 export const STAGE_KEYS = STAGES.map((s) => s.key)

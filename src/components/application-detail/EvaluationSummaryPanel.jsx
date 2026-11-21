@@ -5,7 +5,6 @@ export default function EvaluationSummaryPanel({ app, ev }) {
   return (
     <div className="card card-pad mb">
       <h3 className="section-title">Evaluation Summary</h3>
-      <div className="muted print-only">MSU–Marawi ISRP · {app.academicYear}</div>
       <div className="divider" />
       <table className="tbl" style={{ fontSize: '.85rem' }}>
         <thead><tr><th>Criterion</th>{ev.previousTotal > 0 && <th className="right">Prev</th>}<th className="right">Pts</th><th className="right">×W</th><th className="right">Wtd</th></tr></thead>
@@ -17,7 +16,7 @@ export default function EvaluationSummaryPanel({ app, ev }) {
       </table>
       <div className="kv mt"><span className="k">Raw total (current)</span><span className="v">{fmtPts(ev.rawTotal)}</span></div>
       <div className="kv"><span className="k">Weighted total</span><span className="v">{fmt2(ev.weightedTotal)}</span></div>
-      <div className="kv"><span className="k">Base points ({app.rankCategory})</span><span className="v">+ {ev.basePoints}</span></div>
+      <div className="kv"><span className="k">Base points</span><span className="v">+ {ev.basePoints}</span></div>
       {ev.previousPoints > 0 && <div className="kv"><span className="k">Previous points (legacy)</span><span className="v">+ {fmt2(ev.previousPoints)}</span></div>}
       <div className="grand-total mt">
         <div className="between">
@@ -28,22 +27,17 @@ export default function EvaluationSummaryPanel({ app, ev }) {
           <Progress
             value={ev.grandTotal} max={ev.targetRankPoints} tone={ev.qualifies ? 'green' : 'gold'}
             label={ev.qualifies
-              ? `Target for ${app.rankCategory} reached (${fmt2(ev.targetRankPoints)} pts needed)`
-              : `You need ${fmt2(ev.targetRankPoints - ev.grandTotal)} more points for ${app.rankCategory} (${fmt2(ev.targetRankPoints)} required)`}
+              ? `Target reached — ${fmt2(ev.targetRankPoints)} pts needed for ${app.rankCategory}`
+              : `${fmt2(ev.targetRankPoints - ev.grandTotal)} more pts to reach ${app.rankCategory} (${fmt2(ev.targetRankPoints)} required)`}
           />
         </div>
-        {!ev.qualifies && (
-          <div className="mt" style={{ marginTop: '.75rem' }}>
-            <span className="badge b-required">Need {fmt2(ev.targetRankPoints - ev.grandTotal)} more points</span>
-          </div>
-        )}
       </div>
       <div className="divider" />
       <div className="center">
         <div className="muted" style={{ fontSize: '.8rem' }}>{app.stage === 'approved' ? 'Approved rank' : 'Computed rank'}</div>
         <div className="tag-rank" style={{ fontSize: '1.2rem' }}>{ev.resultingRank}</div>
         <div className={`badge ${ev.qualifies ? 'b-green' : 'b-amber'}`} style={{ marginTop: '.5rem' }}>
-          {ev.qualifies ? `✓ Qualifies for ${app.rankCategory}` : `Keep going — ${fmt2(ev.targetRankPoints - ev.grandTotal)} pts to go`}
+          {ev.qualifies ? '✓ Qualifies' : 'Below target'}
         </div>
       </div>
       {app.borResolution && (

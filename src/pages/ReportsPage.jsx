@@ -12,6 +12,7 @@ export default function ReportsPage() {
   const { user } = useAuth()
   const [cat, setCat] = useState('all')
   const [onlyApproved, setOnlyApproved] = useState(false)
+  const [query, setQuery] = useState('')
 
   // Chairs report on their department, deans on their whole college.
   const college = getUserCollege(user)
@@ -23,9 +24,14 @@ export default function ReportsPage() {
     let apps = getApplications().filter((a) => a.stage !== 'draft').filter(scopeFilter(user, college))
     if (cat !== 'all') apps = apps.filter((a) => a.rankCategory === cat)
     if (onlyApproved) apps = apps.filter((a) => a.stage === 'approved')
+    const q = query.trim().toLowerCase()
+    if (q) {
+      apps = apps.filter((a) => [a.facultyName, a.employeeId, a.college, a.currentRank, a.rankCategory]
+        .some((v) => String(v || '').toLowerCase().includes(q)))
+    }
     return apps.map((a) => ({ a, ev: computeEvaluation(a) }))
       .sort((x, y) => y.ev.grandTotal - x.ev.grandTotal)
-  }, [cat, onlyApproved, user, college])
+  }, [cat, onlyApproved, user, college, query])
 
   const exportCsv = () => {
     const head = ['Rank', 'Faculty', 'Employee ID', 'College', 'Current Rank', 'Applying For', 'Grand Total', 'Computed Rank', 'Status']
@@ -69,6 +75,13 @@ export default function ReportsPage() {
           <label className="flex" style={{ marginTop: '1.4rem', fontWeight: 600 }}>
             <input type="checkbox" style={{ width: 'auto' }} checked={onlyApproved} onChange={(e) => setOnlyApproved(e.target.checked)} /> Approved only
           </label>
+          <div className="searchbox" style={{ marginLeft: 'auto', marginTop: '1.15rem' }}>
+            <span className="s-ico" aria-hidden="true">🔎</span>
+            <input
+              type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search faculty, ID, college…" aria-label="Search report rows"
+            />
+          </div>
         </div>
       </div>
 

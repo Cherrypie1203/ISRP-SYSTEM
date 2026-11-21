@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getUsers, resetDatabase, REMOTE } from '../../lib/db.js'
 import { ROLES } from '../../lib/workflow.js'
@@ -5,6 +6,7 @@ import { Stat, StageBadge } from '../ui.jsx'
 import HBar from './HBar.jsx'
 
 export default function AdminDash({ all }) {
+  const [confirmReset, setConfirmReset] = useState(false)
   const users = getUsers()
   const submitted = all.filter((a) => a.stage !== 'draft')
 
@@ -46,11 +48,7 @@ export default function AdminDash({ all }) {
           {!REMOTE && (
             <button
               className="btn btn-outline" title="Wipe all local data and restore the seeded demo state"
-              onClick={() => {
-                if (window.confirm('Reset ALL demo data back to the seeded state? This cannot be undone.')) {
-                  resetDatabase(); window.location.reload()
-                }
-              }}
+              onClick={() => setConfirmReset(true)}
             >↺ Reset demo data</button>
           )}
           <button className="btn btn-outline" onClick={() => window.print()}>🖨 Export / Print</button>
@@ -111,6 +109,18 @@ export default function AdminDash({ all }) {
           ))}
         </div>
       </div>
+      {confirmReset && (
+        <div className="modal-scrim" onClick={() => setConfirmReset(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="reset-title">
+            <h3 id="reset-title">Reset demo data?</h3>
+            <p className="muted">This wipes all local data and restores the seeded demo state. This cannot be undone.</p>
+            <div className="flex" style={{ justifyContent: 'flex-end', gap: '.5rem', marginTop: '1rem' }}>
+              <button className="btn btn-ghost" onClick={() => setConfirmReset(false)}>Cancel</button>
+              <button className="btn btn-danger" onClick={() => { resetDatabase(); window.location.reload() }}>Reset data</button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

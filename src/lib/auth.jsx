@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { getUserByEmail, getUserById, logAudit, bootstrap, clearCache, REMOTE } from './db.js'
-import { supabase } from './remoteDb.js'
+import { supabase, rowToUser } from './remoteDb.js'
 
 const AuthCtx = createContext(null)
 const SESSION_KEY = 'isrp_session'
@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
           if (session?.user) {
             const { data: rows, error } = await supabase.from('users').select('*').eq('id', session.user.id).limit(1)
             if (!error && rows?.length) {
-              const profile = mapProfile(rows[0])
+              const profile = rowToUser(rows[0])
               if (profile.active !== false) {
                 await bootstrap(profile)
                 if (!cancelled) setUser(profile)
@@ -60,7 +60,7 @@ export function AuthProvider({ children }) {
         await supabase.auth.signOut()
         return { ok: false, error: 'Signed in, but no profile record was found for this account.' }
       }
-      const profile = mapProfile(rows[0])
+      const profile = rowToUser(rows[0])
       if (profile.active === false) {
         await supabase.auth.signOut()
         return { ok: false, error: 'This account is deactivated.' }
@@ -121,14 +121,12 @@ export function AuthProvider({ children }) {
   )
 }
 
-function mapProfile(r) {
-  return {
-    id: r.id, email: r.email, name: r.full_name, role: r.role,
-    active: r.status !== 'inactive' && r.status !== 'suspended',
-    deptId: r.dept_id, position: r.position, employeeId: r.employee_id,
-    mustChangePassword: !!r.must_change_password,
-    createdAt: r.created_at,
-  }
-}
+// NOTE: profile mapping now reuses rowToUser() from remoteDb.js (the single,
+// unit-tested Supabase row → app-user mapper). It previously had a private
+// mapProfile() copy here that had drifted and dropped the `college` field —
+// which silently emptied a college-scoped dean's endorsement queue,
+// dashboard and reports in remote mode (getUserCollege() → '' →
+// scopeFilter() matched nothing). See remoteDb.test.js "round-trips a
+// college-scoped user (dean) with no deptId".
 
 export const useAuth = () => useContext(AuthCtx)

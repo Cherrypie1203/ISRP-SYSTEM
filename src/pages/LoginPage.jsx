@@ -50,15 +50,15 @@ export default function LoginPage() {
         <form onSubmit={submit} style={{ marginTop: '1.2rem' }}>
           <div className="auth-fields">
             <div className="field">
-              <label>Email Address</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your.email@msumarawi.edu.ph" required autoComplete="email" />
+              <label htmlFor="login-email">Email Address</label>
+              <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="your.email@msumarawi.edu.ph" required autoComplete="email" />
             </div>
 
             <div className="field">
-              <label>Password</label>
+              <label htmlFor="login-password">Password</label>
               <div style={{ position: 'relative' }}>
-                <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required autoComplete="current-password" />
-                <button type="button" className="btn btn-ghost btn-sm" style={{ position: 'absolute', right: 4, top: 4 }} onClick={() => setShow((s) => !s)}>{show ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}</button>
+                <input id="login-password" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required autoComplete="current-password" />
+                <button type="button" className="btn btn-ghost btn-sm" style={{ position: 'absolute', right: 4, top: 4 }} onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}>{show ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}</button>
               </div>
             </div>
           </div>

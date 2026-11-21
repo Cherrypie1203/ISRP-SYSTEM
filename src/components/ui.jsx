@@ -1,17 +1,15 @@
 import { stageInfo, buildStepper } from '../lib/workflow.js'
 
-const STAGE_BADGE = {
-  draft:           ['b-gray', 'Draft'],
-  dept_review:     ['b-amber', 'Dept Chair Review'],
-  college_review:  ['b-amber', 'College Dean Review'],
-  ovcaa_review:    ['b-amber', 'OVCAA Review'],
-  capp_evaluation: ['b-blue', 'CAPP Evaluation'],
-  apc_review:      ['b-blue', 'APC / USAPP Review'],
-  bor_approval:    ['b-maroon', 'For BOR Approval'],
-  approved:        ['b-green', 'Approved'],
-  rejected:        ['b-red', 'Rejected'],
-  returned:        ['b-red', 'Returned'],
+// Only the tone (colour) per stage lives here now; the label text comes from
+// the single source of truth in workflow.js (stageInfo().badge), so a badge
+// and its matching heading can never drift apart. `returned`/`rejected` are
+// not workflow stages, so they carry an explicit label here.
+const STAGE_TONE = {
+  draft: 'b-gray', dept_review: 'b-amber', college_review: 'b-amber', ovcaa_review: 'b-amber',
+  capp_evaluation: 'b-blue', apc_review: 'b-blue', bor_approval: 'b-maroon', approved: 'b-green',
+  rejected: 'b-red', returned: 'b-red',
 }
+const STAGE_OFF_WORKFLOW = { rejected: 'Rejected', returned: 'Returned' }
 
 const STAGE_ICON = {
   draft: '📝',
@@ -25,7 +23,8 @@ const STAGE_ICON = {
 }
 
 export function StageBadge({ stage }) {
-  const [cls, label] = STAGE_BADGE[stage] || ['b-gray', stageInfo(stage).label]
+  const cls = STAGE_TONE[stage] || 'b-gray'
+  const label = STAGE_OFF_WORKFLOW[stage] || stageInfo(stage).badge || stageInfo(stage).label
   return <span className={`badge ${cls}`}><span className="dot" />{label}</span>
 }
 

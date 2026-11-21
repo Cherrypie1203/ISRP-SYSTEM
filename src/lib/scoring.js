@@ -103,6 +103,31 @@ export function minPointsForCategory(category) {
   return first ? first.points : 0
 }
 
+// The next rank a faculty member can reach from a given grand-total, and how
+// many points are still needed for it. Drives the dashboard's motivational
+// "X points to <next rank>" milestone. `floorPoints` is the threshold of the
+// rank already attained, so a progress bar can fill within the current→next
+// band instead of from zero. Uses the same guideline-8 one-point grace as
+// rankFromPoints(): a tier is "reached" once points >= tier.points - 1, so
+// the next milestone is the first tier not yet reached. Returns null when the
+// grand-total is already at or above the top tier.
+export function nextRankTarget(points) {
+  const p = Number(points) || 0
+  let floorPoints = 0
+  for (const tier of RANK_SCHEME) {
+    if (p < tier.points - 1) {
+      return {
+        nextRank: tier.rank,
+        targetPoints: tier.points,
+        pointsToNext: round(Math.max(0, tier.points - p), 2),
+        floorPoints,
+      }
+    }
+    floorPoints = tier.points
+  }
+  return null
+}
+
 // Official TER formula (ISRP 2005 / evaluation workbook):
 //   points per semester = (rating - 75) x 0.20, rating valid from 50 to 100.
 // 75 is the Satisfactory/Unsatisfactory boundary; max is 5 pts (rating 100).

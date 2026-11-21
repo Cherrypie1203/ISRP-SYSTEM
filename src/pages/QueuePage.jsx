@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth.jsx'
 import { getApplications, getDepartmentById, getUserCollege } from '../lib/db.js'
@@ -42,10 +43,16 @@ const QUEUE_HINTS = {
 export default function QueuePage() {
   const { user } = useAuth()
   const college = getUserCollege(user)
-  const queue = getApplications()
+  const [query, setQuery] = useState('')
+  const baseQueue = getApplications()
     .filter((a) => availableAction(a.stage, user.role))
     .filter(scopeFilter(user, college))
     .filter((a) => a.facultyId !== user.id) // never review your own application
+  const q = query.trim().toLowerCase()
+  const queue = q
+    ? baseQueue.filter((a) => [a.facultyName, a.college, a.rankCategory, a.employeeId, a.currentRank]
+        .some((v) => String(v || '').toLowerCase().includes(q)))
+    : baseQueue
 
   const scopeName = user.role === 'chair'
     ? getDepartmentById(user.deptId)?.name
@@ -63,9 +70,23 @@ export default function QueuePage() {
         </div>
       </div>
 
+      {baseQueue.length > 0 && (
+        <div className="toolbar">
+          <div className="searchbox">
+            <span className="s-ico" aria-hidden="true">🔎</span>
+            <input
+              type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search applicant, college, rank…" aria-label="Search the queue"
+            />
+          </div>
+        </div>
+      )}
+
       <div className="card">
         {queue.length === 0 ? (
-          <Empty icon="🎉" title="Nothing in your queue">No applications are currently waiting for your action.</Empty>
+          <Empty icon={q ? '🔎' : '🎉'} title={q ? 'No matches' : 'Nothing in your queue'}>
+            {q ? `Nothing matches “${query}”.` : 'No applications are currently waiting for your action.'}
+          </Empty>
         ) : (
           <>
             {QUEUE_HINTS[user.role] && (

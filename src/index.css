@@ -25,9 +25,16 @@
   --radius:12px;
   --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
   --shadow-lg:0 10px 25px rgba(16,24,40,.10);
+  /* Design tokens — spacing & type scale. Prefer these over magic rem
+     values in components so future spacing/rebrand changes are one edit. */
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-5:1.5rem; --space-6:2rem;
+  --fs-sm:.85rem; --fs-md:.95rem; --fs-lg:1.15rem;
 }
 *{box-sizing:border-box}
 html,body,#root{height:100%}
+/* Reserve the scrollbar gutter at all times so pages don't shift sideways
+   when one page scrolls and the next doesn't (stable layout, no jump). */
+html{scrollbar-gutter:stable}
 body{
   margin:0;
   font-family:'Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
@@ -75,6 +82,11 @@ input,select,textarea{
   font-size:.92rem;font-family:inherit;background:#fff;color:var(--ink);transition:.15s;
 }
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--maroon);box-shadow:0 0 0 3px #7b111322}
+/* Accessibility: a clearly visible keyboard-focus ring on every interactive
+   control (previously only inputs had one — buttons/links relied on the
+   browser default, which some styles suppressed). Uses :focus-visible so it
+   only shows for keyboard/AT users, not on mouse click. */
+.btn:focus-visible,a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--maroon);outline-offset:2px;border-radius:8px}
 textarea{resize:vertical;min-height:70px}
 .field{margin-bottom:1rem}
 .field-row{display:flex;gap:1rem;flex-wrap:wrap}
@@ -83,11 +95,13 @@ textarea{resize:vertical;min-height:70px}
 .req{color:var(--red)}
 
 /* ---------- Cards ---------- */
-.card{background:var(--surface);border:1px solid rgba(244,196,48,.18);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
-.card:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(16,24,40,.1)}
-.card + .card{margin-top:1.2rem}
-.card-pad{padding:1.5rem 1.6rem}
-.card-head{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(123,17,19,.12);display:flex;align-items:center;justify-content:space-between;gap:1rem;position:relative}
+/* Minimalist: flat cards — thin neutral border, no drop shadow, no hover
+   lift. Colours are unchanged; only the visual weight is reduced. */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none}
+.card:hover{box-shadow:none}
+.card + .card{margin-top:1.05rem}
+.card-pad{padding:1.15rem 1.3rem}
+.card-head{padding:.9rem 1.3rem;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:1rem;position:relative}
 .card-head::after{content:'';position:absolute;left:1.5rem;right:1.5rem;bottom:0;border-bottom:1px solid rgba(244,196,48,.24)}
 .card-head h2,.card-head h3{margin:0;font-size:1.05rem;color:var(--maroon-dark)}
 .summary-box{background:var(--surface);border:1px solid rgba(244,196,48,.28);border-radius:var(--radius);padding:1.35rem;box-shadow:0 8px 18px rgba(123,17,19,.05);transition:transform .18s ease,box-shadow .18s ease}
@@ -177,15 +191,15 @@ textarea{resize:vertical;min-height:70px}
   display:flex;align-items:center;justify-content:space-between;padding:0 1.6rem;position:sticky;top:0;z-index:10;
 }
 .topbar .crumb{font-weight:700;font-size:1.05rem}
-.content{padding:2rem;max-width:1200px;width:100%}
-.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.6rem;flex-wrap:wrap}
-.page-head h1{font-size:2rem;line-height:1.1;letter-spacing:-.03em;margin:0}
+.content{padding:1.5rem 1.9rem;max-width:1600px;width:100%;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.page-head h1{font-size:1.7rem;line-height:1.1;letter-spacing:-.03em;margin:0}
 .page-head .sub{color:var(--muted);font-size:.95rem;margin-top:.3rem}
 .page-title{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.2rem}
 .section-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;margin-bottom:1rem;border-radius:14px;background:var(--surface);border:1px solid rgba(244,196,48,.22);box-shadow:var(--shadow);position:relative}
 .section-header::after{content:'';position:absolute;left:1.25rem;right:1.25rem;bottom:0;border-bottom:1px solid rgba(123,17,19,.14)}
 .section-header h2{margin:0;font-size:1.15rem;color:var(--maroon);position:relative;z-index:1}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.6rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.85rem;margin-bottom:1.1rem}
 
 /* ---------- Badges / pills ---------- */
 .badge{display:inline-flex;align-items:center;gap:.4em;padding:.28em .72em;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
@@ -214,16 +228,19 @@ table.tbl tr:last-child td{border-bottom:none}
 
 /* ---------- Stat cards ---------- */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1.4rem}
-.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:none;position:relative;overflow:hidden}
 .stat .lbl{font-size:.8rem;color:var(--muted);font-weight:600}
 .stat .val{font-size:1.9rem;font-weight:800;margin-top:.15rem;line-height:1}
-.stat .ico{position:absolute;right:.9rem;top:.9rem;font-size:1.15rem;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#f6e7e7;color:var(--maroon)}
+/* Minimalist stat tiles: hide the coloured icon chip so each tile is just
+   a clean label + number (removes the tone backgrounds and emoji clutter). */
+.stat .ico{display:none}
+.stat--ico-legacy{position:absolute;right:.9rem;top:.9rem;font-size:1.15rem;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#f6e7e7;color:var(--maroon)}
 .stat .ico.t-green{background:var(--green-bg)}
 .stat .ico.t-amber{background:var(--amber-bg)}
 .stat .ico.t-red{background:var(--red-bg)}
 .stat .ico.t-blue{background:var(--blue-bg)}
 .stat .ico.t-gold{background:#fdf3d0}
-.stat.accent{border-top:3px solid var(--maroon)}
+.stat.accent{border-top:1px solid var(--line)}
 
 /* ---------- Stepper ---------- */
 .stepper{display:flex;flex-wrap:wrap;gap:.3rem;margin:.5rem 0}
@@ -445,6 +462,41 @@ table.tbl tr:last-child td{border-bottom:none}
 @media print{
   .sidebar,.topbar,.no-print{display:none!important}
   .main{margin-left:0}
+  .content{padding:0}
   .print-only{display:block}
   body{background:#fff}
+  /* Single column on paper: the screen-only left rail is hidden, so the
+     Evaluation Summary should span the full width instead of sitting in a
+     narrow right column. */
+  .grid-2-wide{grid-template-columns:1fr!important}
+  .card{box-shadow:none!important;border-color:#ccc!important;break-inside:avoid}
+  /* Printed report header (title + applicant profile) */
+  .print-report{margin:0 0 1rem;padding-bottom:.55rem;border-bottom:2px solid var(--maroon)}
+  .print-report-title{font-size:1.15rem;font-weight:800;color:var(--maroon);letter-spacing:.2px}
+  .print-report-sub{font-size:.9rem;color:#333;margin-top:.15rem}
+  .print-report-profile{display:grid;grid-template-columns:1fr 1fr;gap:.1rem 1.6rem;margin-top:.65rem}
+  .print-report-profile > div{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem;padding:.12rem 0;border-bottom:1px dotted #ccc}
+  .print-report-profile span{color:#666}
+  .print-report-profile b{color:#111;text-align:right}
 }
+
+/* ---------- List toolbars: search, sortable headers, pagination ---------- */
+.toolbar{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center;margin-bottom:var(--space-3)}
+.searchbox{position:relative;flex:1;min-width:200px;max-width:360px}
+.searchbox input{width:100%;padding-left:2rem}
+.searchbox .s-ico{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.9rem;pointer-events:none}
+.toolbar .spacer{flex:1}
+.tbl th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+.tbl th.sortable:hover{color:var(--maroon)}
+.tbl th .sort-ind{font-size:.7rem;opacity:.75;margin-left:.25rem}
+.pager{display:flex;gap:var(--space-2);align-items:center;justify-content:flex-end;padding:.7rem 1rem;flex-wrap:wrap;border-top:1px solid var(--line)}
+.pager .pager-info{margin-right:auto;color:var(--muted);font-size:var(--fs-sm)}
+/* Generic confirm/dialog modal (used e.g. for destructive admin actions
+   instead of the unstyled, sometimes-blocked window.confirm). */
+.modal-scrim{position:fixed;inset:0;background:rgba(0,0,0,.42);display:grid;place-items:center;z-index:100;padding:1rem}
+.modal-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);max-width:440px;width:100%;padding:1.5rem 1.6rem}
+.modal-card h3{margin:0 0 .3rem}
+/* Loading skeleton (available for slow remote fetches) */
+.skeleton{background:linear-gradient(90deg,#ececec,#f6f6f6,#ececec);background-size:200% 100%;animation:shimmer 1.2s ease-in-out infinite;border-radius:6px;min-height:1em}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skeleton{animation:none}}
