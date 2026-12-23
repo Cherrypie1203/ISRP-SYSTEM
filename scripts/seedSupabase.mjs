@@ -5,9 +5,10 @@
 //  profile row in public.users from the signup metadata.
 //
 //  Prerequisites:
-//   1. Migrations 001–004 applied to the project.
-//   2. (To sign in immediately) email confirmation disabled:
-//      Dashboard → Authentication → Sign In / Up → Confirm email OFF.
+//   1. All migrations (001–011) applied to the project.
+//   2. Keep "Confirm email" ON for production. Each account must
+//      confirm by e-mail, or be confirmed by an admin under
+//      Dashboard → Authentication → Users. See docs/DEPLOYMENT.md.
 //
 //  Run:  node scripts/seedSupabase.mjs
 // =============================================================

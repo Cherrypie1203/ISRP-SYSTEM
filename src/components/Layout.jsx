@@ -5,54 +5,55 @@ import { ROLES } from '../lib/workflow.js'
 import { getNotifications, markAllRead, markNotificationRead } from '../lib/db.js'
 import { timeAgo } from '../lib/format.js'
 import { Avatar } from './ui.jsx'
+import { DashboardIcon, FolderIcon, PlusIcon, SendIcon, BarChartIcon, UsersIcon, KeyIcon, ShieldIcon, UserIcon, LogOutIcon, BellIcon, MenuIcon, ArrowRightIcon } from './Icons.jsx'
 
 const NAV = {
   faculty: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/applications', icon: '🗂', label: 'My Applications' },
-    { to: '/applications/new', icon: '＋', label: 'New Application' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/applications', icon: FolderIcon, label: 'My Applications' },
+    { to: '/applications/new', icon: PlusIcon, label: 'New Application' },
   ],
   chair: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/queue', icon: '🗂', label: 'Endorsement Queue' },
-    { to: '/applications', icon: '📨', label: 'My Applications' },
-    { to: '/applications/new', icon: '＋', label: 'New Application' },
-    { to: '/reports', icon: '📊', label: 'Department Reports' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/queue', icon: FolderIcon, label: 'Endorsement Queue' },
+    { to: '/applications', icon: SendIcon, label: 'My Applications' },
+    { to: '/applications/new', icon: PlusIcon, label: 'New Application' },
+    { to: '/reports', icon: BarChartIcon, label: 'Department Reports' },
   ],
   dean: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/queue', icon: '🗂', label: 'Endorsement Queue' },
-    { to: '/applications', icon: '📨', label: 'My Applications' },
-    { to: '/applications/new', icon: '＋', label: 'New Application' },
-    { to: '/reports', icon: '📊', label: 'College Reports' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/queue', icon: FolderIcon, label: 'Endorsement Queue' },
+    { to: '/applications', icon: SendIcon, label: 'My Applications' },
+    { to: '/applications/new', icon: PlusIcon, label: 'New Application' },
+    { to: '/reports', icon: BarChartIcon, label: 'College Reports' },
   ],
   ovcaa: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/queue', icon: '🗂', label: 'Completeness Queue' },
-    { to: '/reports', icon: '📊', label: 'Qualified Applicants' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/queue', icon: FolderIcon, label: 'Completeness Queue' },
+    { to: '/reports', icon: BarChartIcon, label: 'Qualified Applicants' },
   ],
   capp: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/queue', icon: '🗂', label: 'Scoring Queue' },
-    { to: '/reports', icon: '📊', label: 'Reports' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/queue', icon: FolderIcon, label: 'Scoring Queue' },
+    { to: '/reports', icon: BarChartIcon, label: 'Reports' },
   ],
   apc: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/queue', icon: '🗂', label: 'Ranking Queue' },
-    { to: '/reports', icon: '📊', label: 'Master Ranking' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/queue', icon: FolderIcon, label: 'Ranking Queue' },
+    { to: '/reports', icon: BarChartIcon, label: 'Master Ranking' },
   ],
   bor: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/queue', icon: '🗂', label: 'For Approval' },
-    { to: '/reports', icon: '📊', label: 'Reports' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/queue', icon: FolderIcon, label: 'For Approval' },
+    { to: '/reports', icon: BarChartIcon, label: 'Reports' },
   ],
   admin: [
-    { to: '/', icon: '▣', label: 'Dashboard', end: true },
-    { to: '/applications', icon: '🗂', label: 'All Applications' },
-    { to: '/users', icon: '👥', label: 'User Management' },
-    { to: '/access-requests', icon: '🔑', label: 'Access Requests' },
-    { to: '/reports', icon: '📊', label: 'Reports' },
-    { to: '/audit', icon: '🛡', label: 'Audit Log' },
+    { to: '/', icon: DashboardIcon, label: 'Dashboard', end: true },
+    { to: '/applications', icon: FolderIcon, label: 'All Applications' },
+    { to: '/users', icon: UsersIcon, label: 'User Management' },
+    { to: '/access-requests', icon: KeyIcon, label: 'Access Requests' },
+    { to: '/reports', icon: BarChartIcon, label: 'Reports' },
+    { to: '/audit', icon: ShieldIcon, label: 'Audit Log' },
   ],
 }
 
@@ -92,11 +93,16 @@ export default function Layout({ children }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [bell])
 
-  const crumb = (() => {
-    const cur = items.find((i) => (i.end ? loc.pathname === i.to : loc.pathname.startsWith(i.to) && i.to !== '/'))
-    if (loc.pathname.startsWith('/applications/') && loc.pathname !== '/applications/new') return 'Application Details'
-    return cur?.label || 'Dashboard'
-  })()
+  // Exactly one nav item is active: the most specific one matching the
+  // current path (so /applications/new highlights "New Application" only,
+  // while /applications/:id still highlights the applications list).
+  const path = loc.pathname
+  const current = items
+    .filter((i) => path === i.to || (!i.end && path.startsWith(i.to + '/')))
+    .sort((a, b) => b.to.length - a.to.length)[0]
+  const crumb = path.startsWith('/applications/') && path !== '/applications/new'
+    ? 'Application Details'
+    : current?.label || 'Dashboard'
 
   return (
     <div className="app">
@@ -112,8 +118,8 @@ export default function Layout({ children }) {
         <nav className="nav">
           <div className="group">{ROLES[user.role]?.short} Workspace</div>
           {items.map((i) => (
-            <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => (isActive ? 'active' : '')}>
-              <span className="ico">{i.icon}</span>{i.label}
+            <NavLink key={i.to} to={i.to} className={() => (i === current ? 'active' : '')} aria-current={i === current ? 'page' : undefined}>
+              <span className="ico"><i.icon size={18} /></span>{i.label}
             </NavLink>
           ))}
         </nav>
@@ -126,8 +132,8 @@ export default function Layout({ children }) {
             </div>
           </div>
           <div className="u-actions">
-            <button className="btn btn-sm" onClick={() => nav('/profile')}>👤 Profile</button>
-            <button className="btn btn-sm" onClick={() => { logout(); nav('/login') }}>Sign out</button>
+            <button className="btn btn-sm" onClick={() => nav('/profile')}><UserIcon size={14} /> Profile</button>
+            <button className="btn btn-sm" onClick={() => { logout(); nav('/login') }}><LogOutIcon size={14} /> Sign out</button>
           </div>
         </div>
       </aside>
@@ -135,12 +141,12 @@ export default function Layout({ children }) {
       <div className="main">
         <header className="topbar no-print">
           <div className="flex">
-            <button className="btn btn-ghost hamburger" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu">☰</button>
+            <button className="btn btn-ghost hamburger" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu"><MenuIcon size={20} /></button>
             <div className="crumb">{crumb}</div>
           </div>
           <div className="flex" style={{ position: 'relative' }}>
             <button className="btn btn-ghost" onClick={() => setBell((b) => !b)} title="Notifications" aria-haspopup="menu" aria-expanded={bell} aria-label={`Notifications${unread ? ` — ${unread} unread` : ''}`}>
-              🔔 {unread > 0 && <span className="badge b-red" style={{ padding: '.1em .5em' }}>{unread}</span>}
+              <BellIcon size={19} />{unread > 0 && <span className="badge b-red" style={{ padding: '.1em .5em' }}>{unread}</span>}
             </button>
             {bell && (
               <div
@@ -171,7 +177,7 @@ export default function Layout({ children }) {
                         {!n.read && <span className="dot" style={{ background: 'var(--red)', flex: 'none', alignSelf: 'center' }} aria-label="unread" />}
                       </div>
                       <div className="muted" style={{ fontSize: '.82rem' }}>{n.message}</div>
-                      <div className="muted" style={{ fontSize: '.74rem', marginTop: '.2rem' }}>{timeAgo(n.createdAt)}{n.applicationId ? ' · open →' : ''}</div>
+                      <div className="muted" style={{ fontSize: '.74rem', marginTop: '.2rem' }}>{timeAgo(n.createdAt)}{n.applicationId ? <> · open <ArrowRightIcon size={11} /></> : ''}</div>
                     </button>
                   ))}
                 </div>

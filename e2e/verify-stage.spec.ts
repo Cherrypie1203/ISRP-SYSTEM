@@ -63,12 +63,12 @@ test.describe('Verify + Stage flow', () => {
     await setSession(page, 'usr_dept')
     await page.goto(`${baseURL}/applications/app_cherry`)
     // Dean should now see the college endorsement stage (badge) and the OVCAA endorse action
-    await expect(page.locator('text=College Dean Review')).toBeVisible()
+    await expect(page.locator('.badge', { hasText: /^College Dean Review$/ })).toBeVisible()
     await expect(page.locator('text=Endorse to OVCAA')).toBeVisible()
     await page.locator('text=Endorse to OVCAA').click()
     await page.waitForTimeout(250)
     await page.reload()
-    await expect(page.locator('text=OVCAA Review')).toBeVisible()
+    await expect(page.locator('.badge', { hasText: /^OVCAA Review$/ })).toBeVisible()
 
     // OVCAA: mark Qualified
     await setSession(page, 'usr_ovcaa')
@@ -77,7 +77,7 @@ test.describe('Verify + Stage flow', () => {
     await page.locator('text=Mark Qualified → CAPP').click()
     await page.waitForTimeout(250)
     await page.reload()
-    await expect(page.locator('text=CAPP Evaluation')).toBeVisible()
+    await expect(page.locator('.badge', { hasText: /^CAPP Evaluation$/ })).toBeVisible()
 
     // CAPP: finalize scores and forward
     await setSession(page, 'usr_capp')
@@ -86,6 +86,6 @@ test.describe('Verify + Stage flow', () => {
     await page.locator('text=Finalize Scores → APC/USAPP').click()
     await page.waitForTimeout(250)
     await page.reload()
-    await expect(page.locator('text=APC / USAPP Review')).toBeVisible()
+    await expect(page.locator('.badge', { hasText: /^APC \/ USAPP Review$/ })).toBeVisible()
   })
 })

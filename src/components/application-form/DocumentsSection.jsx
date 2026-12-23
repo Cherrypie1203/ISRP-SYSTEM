@@ -1,5 +1,6 @@
 import { fileSize } from '../../lib/format.js'
 import { DOCUMENT_CATEGORIES } from '../../lib/applicationFormValidation.js'
+import { PaperclipIcon, FileTextIcon, FlagIcon, XIcon } from '../Icons.jsx'
 
 export default function DocumentsSection({
   documents, documentType, setDocumentType, linkedItemId, setLinkedItemId, linkableItems,
@@ -16,7 +17,7 @@ export default function DocumentsSection({
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
       >
-        📎 <b>Drag &amp; drop files here</b> or click to browse
+        <PaperclipIcon size={17} /> <b>Drag &amp; drop files here</b> or click to browse
         <input type="file" multiple style={{ display: 'none' }} onChange={onFiles} />
       </label>
       <div className="hint" style={{ marginTop: '.5rem' }}>PDF, images or scans of your TOR, certificates, SOs, journals, etc. Files up to 1.5 MB are previewable in-app.</div>
@@ -47,11 +48,11 @@ export default function DocumentsSection({
         {documents.length === 0 && <span className="muted" style={{ fontSize: '.85rem' }}>No documents uploaded yet.</span>}
         {documents.map((d) => (
           <span className="pill-file" key={d.id}>
-            📄 {d.name} <small className="muted">{fileSize(d.size)}</small>
+            <FileTextIcon size={14} /> {d.name} <small className="muted">{fileSize(d.size)}</small>
             {d.documentType && <small className="muted"> · {d.documentType}</small>}
             {d.itemLabel && <small className="muted"> · linked to {d.itemLabel}</small>}
-            {d.flagged && <span className="badge b-red" title={d.flagNote}>🚩 Flagged</span>}
-            <button className="btn btn-ghost btn-sm" style={{ padding: 0, color: 'var(--red)' }} onClick={() => delDoc(d.id)}>✕</button>
+            {d.flagged && <span className="badge b-red" title={d.flagNote}><FlagIcon size={11} /> Flagged</span>}
+            <button className="btn btn-ghost btn-sm" style={{ padding: 0, color: 'var(--red)' }} onClick={() => delDoc(d.id)} aria-label={`Remove ${d.name}`}><XIcon size={14} /></button>
           </span>
         ))}
       </div>

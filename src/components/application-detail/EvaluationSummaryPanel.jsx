@@ -1,5 +1,6 @@
 import { Progress } from '../ui.jsx'
 import { fmt2, fmtPts, fmtDateTime } from '../../lib/format.js'
+import { CheckIcon } from '../Icons.jsx'
 
 export default function EvaluationSummaryPanel({ app, ev }) {
   return (
@@ -37,7 +38,7 @@ export default function EvaluationSummaryPanel({ app, ev }) {
         <div className="muted" style={{ fontSize: '.8rem' }}>{app.stage === 'approved' ? 'Approved rank' : 'Computed rank'}</div>
         <div className="tag-rank" style={{ fontSize: '1.2rem' }}>{ev.resultingRank}</div>
         <div className={`badge ${ev.qualifies ? 'b-green' : 'b-amber'}`} style={{ marginTop: '.5rem' }}>
-          {ev.qualifies ? '✓ Qualifies' : 'Below target'}
+          {ev.qualifies ? <><CheckIcon size={12} /> Qualifies</> : 'Below target'}
         </div>
       </div>
       {app.borResolution && (

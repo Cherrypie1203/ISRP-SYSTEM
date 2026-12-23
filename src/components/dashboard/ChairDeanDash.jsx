@@ -4,6 +4,7 @@ import { stageInfo, scopeFilter, ROLES } from '../../lib/workflow.js'
 import { computeEvaluation } from '../../lib/scoring.js'
 import { Stat, StageBadge, Empty, Stepper, Avatar } from '../ui.jsx'
 import { fmtDate, fmt2 } from '../../lib/format.js'
+import { PlusIcon, RotateIcon, CheckCircleIcon, ReturnIcon, BarChartIcon, PartyIcon, BuildingIcon, FolderIcon } from '../Icons.jsx'
 
 // Dual-role dashboard: department/college overview on top,
 // the user's own promotion applications below.
@@ -48,34 +49,34 @@ export default function ChairDeanDash({ user }) {
         <div className="flex" style={{ alignItems: 'flex-start' }}>
           <Avatar user={user} size={52} />
           <div>
-            <h1 className="page-title">Welcome, {user.name.split(' ')[0]} 👋</h1>
+            <h1 className="page-title">Welcome, {user.name.split(' ')[0]}</h1>
             <div className="sub">{ROLES[user.role].label} · {scopeName || '—'}</div>
           </div>
         </div>
         <div className="flex wrap no-print">
           <Link className="btn btn-primary" to="/queue">Open endorsement queue →</Link>
-          <Link className="btn btn-gold" to="/applications/new">＋ New Promotion Application</Link>
+          <Link className="btn btn-gold" to="/applications/new"><PlusIcon size={16} /> New Promotion Application</Link>
         </div>
       </div>
 
       <div className="section-title">{isChair ? 'Department' : 'College'} overview — {scopeName}</div>
       <div className="stats">
         <Stat label="Pending your endorsement" value={pending.length} icon="⏳" tone="amber" accent />
-        <Stat label="In the pipeline" value={inPipeline.length} icon="🔁" tone="blue" />
-        <Stat label="Approved (promoted)" value={approved.length} icon="✅" tone="green" />
-        <Stat label="Returned / rejected" value={returned.length} icon="↩" tone="red" />
+        <Stat label="In the pipeline" value={inPipeline.length} icon={<RotateIcon />} tone="blue" />
+        <Stat label="Approved (promoted)" value={approved.length} icon={<CheckCircleIcon />} tone="green" />
+        <Stat label="Returned / rejected" value={returned.length} icon={<ReturnIcon />} tone="red" />
       </div>
 
       <div className="card mb">
         <div className="card-head">
           <h2>Applications pending your endorsement</h2>
           <div className="flex no-print">
-            <Link to="/reports" className="btn btn-outline btn-sm">📊 {isChair ? 'Department' : 'College'} report</Link>
+            <Link to="/reports" className="btn btn-outline btn-sm"><BarChartIcon size={14} /> {isChair ? 'Department' : 'College'} report</Link>
             <Link to="/queue" className="btn btn-outline btn-sm">View queue</Link>
           </div>
         </div>
         {pending.length === 0 ? (
-          <Empty icon="🎉" title="Nothing awaiting endorsement">No applications from your {isChair ? 'department' : 'college'} are waiting for you.</Empty>
+          <Empty icon={<PartyIcon />} title="Nothing awaiting endorsement">No applications from your {isChair ? 'department' : 'college'} are waiting for you.</Empty>
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">
@@ -100,7 +101,7 @@ export default function ChairDeanDash({ user }) {
         <div className="card mb">
           <div className="card-head"><h2>By department</h2></div>
           {byDept.length === 0 ? (
-            <Empty icon="🏫" title="No departments on file">No departments are listed yet for {college}.</Empty>
+            <Empty icon={<BuildingIcon size={36} />} title="No departments on file">No departments are listed yet for {college}.</Empty>
           ) : (
             <div className="tbl-wrap">
               <table className="tbl">
@@ -142,7 +143,7 @@ export default function ChairDeanDash({ user }) {
       <div className="card">
         <div className="card-head"><h2>My Applications</h2><Link to="/applications" className="btn btn-outline btn-sm">View all</Link></div>
         {myApps.length === 0 ? (
-          <Empty icon="🗂" title="No applications yet"><Link to="/applications/new">Start your own promotion application →</Link></Empty>
+          <Empty icon={<FolderIcon size={36} />} title="No applications yet"><Link to="/applications/new">Start your own promotion application →</Link></Empty>
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">

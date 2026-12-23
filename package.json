@@ -1,6 +1,8 @@
 {
   "name": "msu-isrp-system",
-  "version": "1.0.0",
+  "version": "2.1.0",
+  "private": true,
+  "engines": { "node": ">=20.19" },
   "description": "Web-Based Integrated Ranking and Promotion (ISRP) System for the Faculty Members of Mindanao State University - Marawi City",
   "type": "module",
   "scripts": {

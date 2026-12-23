@@ -5,6 +5,7 @@ import { getDepartmentById, updateUser, changeOwnPassword } from '../lib/db.js'
 import { ROLES } from '../lib/workflow.js'
 import { Avatar } from '../components/ui.jsx'
 import { fmtDateTime } from '../lib/format.js'
+import { CameraIcon, DownloadIcon, SaveIcon, LockIcon } from '../components/Icons.jsx'
 
 // Resize an uploaded image to a small square avatar data-URL so it
 // fits comfortably in localStorage.
@@ -39,7 +40,7 @@ export default function ProfilePage() {
   const save = () => {
     updateUser(user.id, { ...form, profileUpdatedAt: new Date().toISOString() })
     refresh()
-    toast.success('Profile updated ✓')
+    toast.success('Profile updated.')
   }
 
   const onAvatar = (e) => {
@@ -51,7 +52,7 @@ export default function ProfilePage() {
       if (!dataUrl) return toast.error('Could not read that image — try another file.')
       updateUser(user.id, { avatar: dataUrl })
       refresh()
-      toast.success('Profile photo updated ✓')
+      toast.success('Profile photo updated.')
     })
   }
   const removeAvatar = () => { updateUser(user.id, { avatar: null }); refresh(); toast.success('Profile photo removed') }
@@ -67,7 +68,7 @@ export default function ProfilePage() {
       updateUser(user.id, { passwordChangedAt: new Date().toISOString() })
       setPw({ next: '', confirm: '' })
       refresh()
-      toast.success('Password updated ✓')
+      toast.success('Password updated.')
     } catch (e) {
       toast.error('Could not change password: ' + e.message)
     } finally {
@@ -90,11 +91,11 @@ export default function ProfilePage() {
         </div>
         <div className="flex wrap no-print">
           <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
-            📷 {user.avatar ? 'Change photo' : 'Upload photo'}
+            <CameraIcon /> {user.avatar ? 'Change photo' : 'Upload photo'}
             <input type="file" accept="image/*" style={{ display: 'none' }} onChange={onAvatar} />
           </label>
           {user.avatar && <button className="btn btn-ghost btn-sm" onClick={removeAvatar}>Remove</button>}
-          <button className="btn btn-outline" onClick={() => window.print()} title="Print or save your profile as PDF">⬇ Download PDF</button>
+          <button className="btn btn-outline" onClick={() => window.print()} title="Print or save your profile as PDF"><DownloadIcon /> Download PDF</button>
         </div>
       </div>
 
@@ -140,7 +141,7 @@ export default function ProfilePage() {
               <label>Awards &amp; achievements</label>
               <textarea rows={2} value={form.achievements} onChange={(e) => set({ achievements: e.target.value })} placeholder="Recognitions, honors, distinctions…" />
             </div>
-            <button className="btn btn-success no-print" onClick={save}>💾 Save changes</button>
+            <button className="btn btn-success no-print" onClick={save}><SaveIcon /> Save changes</button>
           </div>
         </div>
 
@@ -168,7 +169,7 @@ export default function ProfilePage() {
               <input type="password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} autoComplete="new-password" />
             </div>
             <button className="btn btn-blue" onClick={changePassword} disabled={changing}>
-              {changing ? 'Updating…' : '🔒 Update password'}
+              {changing ? 'Updating…' : <><LockIcon /> Update password</>}
             </button>
             <div className="hint" style={{ marginTop: '.5rem' }}>
               Your password is stored securely hashed — nobody, including administrators, can read it.

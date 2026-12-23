@@ -14,6 +14,7 @@ import DocumentsPanel from '../components/application-detail/DocumentsPanel.jsx'
 import CommentsPanel from '../components/application-detail/CommentsPanel.jsx'
 import EvaluationSummaryPanel from '../components/application-detail/EvaluationSummaryPanel.jsx'
 import WorkflowHistoryPanel from '../components/application-detail/WorkflowHistoryPanel.jsx'
+import { PrinterIcon } from '../components/Icons.jsx'
 
 export default function ApplicationDetailPage() {
   const { id } = useParams()
@@ -77,7 +78,7 @@ export default function ApplicationDetailPage() {
     notifyFaculty('Application update', `Your application was ${action.verb}.`)
     notifyReviewersForStage(to, fresh)
     toast.success(`Application ${action.verb}.`)
-    if (action.action === 'approve') toast.success('🎉 Promotion recorded!')
+    if (action.action === 'approve') toast.success('Promotion recorded.')
   }
 
   const doReturn = () => {
@@ -141,7 +142,7 @@ export default function ApplicationDetailPage() {
         </div>
         <div className="flex">
           <StageBadge stage={app.stage} />
-          <button className="btn btn-outline btn-sm" onClick={() => window.print()}>🖨 Print Summary</button>
+          <button className="btn btn-outline btn-sm" onClick={() => window.print()}><PrinterIcon /> Print Summary</button>
         </div>
       </div>
 

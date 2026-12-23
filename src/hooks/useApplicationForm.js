@@ -70,7 +70,12 @@ export function useApplicationForm({ existing, user }) {
 
   const ev = useMemo(() => computeEvaluation({ ...form }), [form])
 
-  const persist = (submit) => {
+  const persist = (submit, { privacyConsent = false } = {}) => {
+    // Submission requires Data Privacy Act (RA 10173) consent — FR-2.9.
+    if (submit && !privacyConsent) {
+      toast.error('Please give your Data Privacy consent before submitting.')
+      return
+    }
     const base = {
       facultyId: user.id, facultyName: user.name, employeeId: user.employeeId || '—',
       deptId: user.deptId, college: dept?.college || '',
@@ -92,10 +97,12 @@ export function useApplicationForm({ existing, user }) {
       const note = target === 'dept_review'
         ? 'Submitted to the Department Chairperson'
         : `Submitted to ${stageInfo(target).label} — own endorsement level skipped (applicant is ${user.role === 'chair' ? 'the Department Chairperson' : 'the College Dean'})`
-      app.stage = target; app.status = 'submitted'; app.submittedAt = new Date().toISOString()
+      const now = new Date().toISOString()
+      app.stage = target; app.status = 'submitted'; app.submittedAt = now
+      app.privacyConsentAt = now
       app.history = [...(app.history || []),
-        ...(existing ? [] : [{ id: 'h' + Date.now(), stage: 'draft', action: 'created', actor: user.name, role: user.role, note: 'Application created', at: new Date().toISOString() }]),
-        { id: 'h' + Date.now() + 1, stage: target, action: 'submit', actor: user.name, role: user.role, note, at: new Date().toISOString() },
+        ...(existing ? [] : [{ id: 'h' + Date.now(), stage: 'draft', action: 'created', actor: user.name, role: user.role, note: 'Application created', at: now }]),
+        { id: 'h' + Date.now() + 1, stage: target, action: 'submit', actor: user.name, role: user.role, note: `${note} · Data Privacy Act (RA 10173) consent given`, at: now },
       ]
       logAudit(user, 'SUBMIT', `Submitted application for ${form.rankCategory}`, app.id)
       notifyReviewersForStage(target, app)

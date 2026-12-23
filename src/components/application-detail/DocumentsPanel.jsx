@@ -1,6 +1,7 @@
 import { Badge } from '../ui.jsx'
 import { fileSize } from '../../lib/format.js'
 import { ROLES } from '../../lib/workflow.js'
+import { FileTextIcon, CheckIcon, FlagIcon, EyeIcon, DownloadIcon } from '../Icons.jsx'
 
 export default function DocumentsPanel({
   documents, isOwner, canReview, canVerifyDocuments, user,
@@ -28,19 +29,19 @@ export default function DocumentsPanel({
                 <div key={d.id} className={`doc-card ${flaggedInvalid ? 'flagged' : verified ? 'verified' : ''}`}>
                   <div className="doc-head">
                     <div className="doc-meta">
-                      <span className="doc-name">📄 {d.name}</span>
+                      <span className="doc-name"><FileTextIcon size={15} /> {d.name}</span>
                       <small className="muted">{fileSize(d.size)}</small>
                       {(d.document_type || d.documentType) && <small className="muted">· {d.document_type || d.documentType}</small>}
                       {d.itemLabel && <small className="muted">· linked to {d.itemLabel}</small>}
-                      {verified && <Badge tone="green">✓ Verified</Badge>}
-                      {flaggedInvalid && <Badge tone="red">🚩 Flagged missing/invalid</Badge>}
+                      {verified && <Badge tone="green"><CheckIcon size={12} /> Verified</Badge>}
+                      {flaggedInvalid && <Badge tone="red"><FlagIcon size={12} /> Flagged missing/invalid</Badge>}
                       {verifiedRaw == null && canVerifyDocuments && <Badge tone="amber">Pending verification</Badge>}
                     </div>
                     <div className="doc-actions">
                       {fileUrl ? (
                         <>
-                          <a className="btn btn-outline btn-sm" href={fileUrl} target="_blank" rel="noreferrer" title={`View ${d.name}`}>👁 View</a>
-                          <a className="btn btn-outline btn-sm" href={fileUrl} download={d.name} title={`Download ${d.name}`}>⬇ Download</a>
+                          <a className="btn btn-outline btn-sm" href={fileUrl} target="_blank" rel="noreferrer" title={`View ${d.name}`}><EyeIcon size={14} /> View</a>
+                          <a className="btn btn-outline btn-sm" href={fileUrl} download={d.name} title={`Download ${d.name}`}><DownloadIcon size={14} /> Download</a>
                         </>
                       ) : (
                         <small className="muted">metadata only</small>
@@ -57,8 +58,8 @@ export default function DocumentsPanel({
                         style={{ minHeight: 70 }}
                       />
                       <div className="flex wrap" style={{ gap: '.5rem', marginTop: '.5rem' }}>
-                        <button className="btn btn-primary btn-sm" onClick={() => handleVerify(d, true)}>✓ Mark verified</button>
-                        <button className="btn btn-outline btn-sm" style={{ color: 'var(--red)', borderColor: 'var(--red)' }} onClick={() => handleVerify(d, false)}>🚩 {user.role === 'ovcaa' ? 'Flag as missing/invalid' : 'Mark not verified'}</button>
+                        <button className="btn btn-primary btn-sm" onClick={() => handleVerify(d, true)}><CheckIcon size={14} /> Mark verified</button>
+                        <button className="btn btn-outline btn-sm" style={{ color: 'var(--red)', borderColor: 'var(--red)' }} onClick={() => handleVerify(d, false)}><FlagIcon size={13} /> {user.role === 'ovcaa' ? 'Flag as missing/invalid' : 'Mark not verified'}</button>
                       </div>
                     </div>
                   )}

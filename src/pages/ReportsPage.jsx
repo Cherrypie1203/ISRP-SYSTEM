@@ -7,6 +7,7 @@ import { computeEvaluation } from '../lib/scoring.js'
 import { StageBadge, Empty } from '../components/ui.jsx'
 import { fmt2, fmtDate } from '../lib/format.js'
 import { RANK_CATEGORIES } from '../data/isrpConfig.js'
+import { DownloadIcon, PrinterIcon, SearchIcon, BarChartIcon } from '../components/Icons.jsx'
 
 export default function ReportsPage() {
   const { user } = useAuth()
@@ -58,8 +59,8 @@ export default function ReportsPage() {
           </div>
         </div>
         <div className="flex no-print">
-          <button className="btn btn-outline btn-sm" onClick={exportCsv}>⬇ Export CSV</button>
-          <button className="btn btn-outline btn-sm" onClick={() => window.print()}>🖨 Print</button>
+          <button className="btn btn-outline btn-sm" onClick={exportCsv}><DownloadIcon /> Export CSV</button>
+          <button className="btn btn-outline btn-sm" onClick={() => window.print()}><PrinterIcon /> Print</button>
         </div>
       </div>
 
@@ -76,7 +77,7 @@ export default function ReportsPage() {
             <input type="checkbox" style={{ width: 'auto' }} checked={onlyApproved} onChange={(e) => setOnlyApproved(e.target.checked)} /> Approved only
           </label>
           <div className="searchbox" style={{ marginLeft: 'auto', marginTop: '1.15rem' }}>
-            <span className="s-ico" aria-hidden="true">🔎</span>
+            <span className="s-ico" aria-hidden="true"><SearchIcon size={15} /></span>
             <input
               type="search" value={query} onChange={(e) => setQuery(e.target.value)}
               placeholder="Search faculty, ID, college…" aria-label="Search report rows"
@@ -87,7 +88,7 @@ export default function ReportsPage() {
 
       <div className="card">
         <div className="card-head"><h3>Ranking ({rows.length})</h3></div>
-        {rows.length === 0 ? <Empty icon="📊" title="No applications match" /> : (
+        {rows.length === 0 ? <Empty icon={<BarChartIcon size={36} />} title="No applications match" /> : (
           <div className="tbl-wrap">
             <table className="tbl">
               <thead>

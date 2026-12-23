@@ -15,6 +15,7 @@ import CriteriaSection from '../components/application-form/CriteriaSection.jsx'
 import DocumentsSection from '../components/application-form/DocumentsSection.jsx'
 import ScorePreviewPanel from '../components/application-form/ScorePreviewPanel.jsx'
 import SubmitConfirmModal from '../components/application-form/SubmitConfirmModal.jsx'
+import { AlertIcon } from '../components/Icons.jsx'
 
 export default function ApplicationFormPage() {
   const { user } = useAuth()
@@ -80,7 +81,7 @@ export default function ApplicationFormPage() {
 
           {attemptedSubmit && validation.errors.length > 0 && (
             <div className="card card-pad mb" style={{ borderLeft: '4px solid var(--red)' }}>
-              <h3 style={{ color: 'var(--red)', marginTop: 0 }}>⚠ Fix before submitting</h3>
+              <h3 style={{ color: 'var(--red)', marginTop: 0, display: 'flex', alignItems: 'center', gap: '.4rem' }}><AlertIcon size={18} /> Fix before submitting</h3>
               <ul style={{ margin: '.4rem 0 0', paddingLeft: '1.2rem', fontSize: '.88rem' }}>
                 {validation.errors.map((e, i) => <li key={i} style={{ marginBottom: '.3rem' }}>{e}</li>)}
               </ul>
@@ -107,7 +108,7 @@ export default function ApplicationFormPage() {
           rankCategory={form.rankCategory} academicYear={form.academicYear} totalItems={totalItems}
           documentsCount={form.documents.length} grandTotal={ev.grandTotal}
           onCancel={() => setConfirming(false)}
-          onConfirm={() => { setConfirming(false); persist(true) }}
+          onConfirm={(consent) => { setConfirming(false); persist(true, consent) }}
         />
       )}
     </>

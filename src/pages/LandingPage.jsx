@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { XIcon, EyeIcon, TargetIcon, ZapIcon } from '../components/Icons.jsx'
+import { XIcon, EyeIcon, TargetIcon, ZapIcon, MailIcon, LandmarkIcon } from '../components/Icons.jsx'
 
 const FEATURES = [
   { icon: <EyeIcon size={17} />, title: 'Transparent', text: 'See every step of your application.' },
@@ -53,6 +53,7 @@ export default function LandingPage() {
             <a onClick={() => setAbout(true)}>About</a>
             <a onClick={() => setContact(true)}>Contact</a>
             <a onClick={() => nav('/learn-more')}>Learn More</a>
+            <a onClick={() => nav('/mission-vision')}>Mission &amp; Vision</a>
           </div>
           Mindanao State University – Main Campus © {year}
         </div>
@@ -87,8 +88,8 @@ export default function LandingPage() {
             </div>
             <div className="divider" />
             <p style={{ margin: 0 }}>
-              ✉ <a className="maroon-link" href="mailto:isrp.support@msumain.edu.ph">isrp.support@msumain.edu.ph</a><br />
-              🏛 MSU Main Campus, Office of the Vice Chancellor for Academic Affairs
+              <MailIcon size={14} /> <a className="maroon-link" href="mailto:isrp.support@msumain.edu.ph">isrp.support@msumain.edu.ph</a><br />
+              <LandmarkIcon size={14} /> MSU Main Campus, Office of the Vice Chancellor for Academic Affairs
             </p>
             <p style={{ marginBottom: 0 }}>
               <a className="maroon-link" href="mailto:isrp.support@msumain.edu.ph?subject=ISRP%20Issue%20Report">Report an issue →</a>

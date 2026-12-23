@@ -6,6 +6,7 @@ import { ROLES } from '../lib/workflow.js'
 import { Badge } from '../components/ui.jsx'
 import { DEMO_PASSWORD } from '../data/seed.js'
 import { COLLEGES } from '../data/colleges.js'
+import { PlusIcon } from '../components/Icons.jsx'
 
 const NOT_LISTED = '__not_listed__'
 const BLANK_NEW_USER = { name: '', email: '', role: 'faculty', college: '', deptId: '', departmentName: '', position: '', employeeId: '' }
@@ -59,7 +60,7 @@ export default function UsersPage() {
     <>
       <div className="page-head">
         <div><h1>User Management</h1><div className="sub">{users.length} registered users</div></div>
-        <button className="btn btn-gold" onClick={() => setShow((s) => !s)}>＋ Add user</button>
+        <button className="btn btn-gold" onClick={() => setShow((s) => !s)}><PlusIcon size={16} /> Add user</button>
       </div>
 
       {show && (

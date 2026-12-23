@@ -6,6 +6,7 @@ import { availableAction, scopeFilter, ROLES } from '../lib/workflow.js'
 import { computeEvaluation } from '../lib/scoring.js'
 import { StageBadge, Empty, Badge } from '../components/ui.jsx'
 import { fmtDate, fmt2 } from '../lib/format.js'
+import { FlagIcon, SearchIcon, PartyIcon } from '../components/Icons.jsx'
 
 // Quick verification/flag summary for a document list, so a reviewer can
 // see completeness at a glance before opening the application.
@@ -18,7 +19,7 @@ function docStatus(documents) {
     <div className="flex wrap" style={{ gap: '.3rem' }}>
       <small className="muted">{docs.length} file{docs.length !== 1 ? 's' : ''}</small>
       {verified > 0 && <Badge tone="green">{verified} verified</Badge>}
-      {flagged > 0 && <Badge tone="red">🚩 {flagged} flagged</Badge>}
+      {flagged > 0 && <Badge tone="red"><FlagIcon size={11} /> {flagged} flagged</Badge>}
     </div>
   )
 }
@@ -73,7 +74,7 @@ export default function QueuePage() {
       {baseQueue.length > 0 && (
         <div className="toolbar">
           <div className="searchbox">
-            <span className="s-ico" aria-hidden="true">🔎</span>
+            <span className="s-ico" aria-hidden="true"><SearchIcon size={15} /></span>
             <input
               type="search" value={query} onChange={(e) => setQuery(e.target.value)}
               placeholder="Search applicant, college, rank…" aria-label="Search the queue"
@@ -84,7 +85,7 @@ export default function QueuePage() {
 
       <div className="card">
         {queue.length === 0 ? (
-          <Empty icon={q ? '🔎' : '🎉'} title={q ? 'No matches' : 'Nothing in your queue'}>
+          <Empty icon={q ? <SearchIcon size={36} /> : <PartyIcon />} title={q ? 'No matches' : 'Nothing in your queue'}>
             {q ? `Nothing matches “${query}”.` : 'No applications are currently waiting for your action.'}
           </Empty>
         ) : (

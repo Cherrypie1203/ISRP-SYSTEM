@@ -65,6 +65,18 @@ function migrate(db) {
       existing.name = d.name; existing.college = d.college; changed = true
     }
   })
+  // Applications and users carry their own copy of the college name. Those
+  // saved before the "College of " prefix was dropped would never match a
+  // dean's (now unprefixed) college, locking the dean out of them — so
+  // re-derive from the department where possible, else strip the prefix.
+  const fixCollege = (row) => {
+    if (!row?.college) return
+    const fixed = db.departments.find((x) => x.id === row.deptId)?.college
+      || row.college.replace(/^College of /, '')
+    if (fixed !== row.college) { row.college = fixed; changed = true }
+  }
+  ;(db.applications || []).forEach(fixCollege)
+  ;(db.users || []).forEach(fixCollege)
   return changed
 }
 

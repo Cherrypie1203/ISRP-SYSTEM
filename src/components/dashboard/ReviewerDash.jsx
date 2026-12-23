@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { availableAction, ROLES } from '../../lib/workflow.js'
 import { Stat, StageBadge, Empty } from '../ui.jsx'
+import { RotateIcon, CheckCircleIcon, FolderIcon, PartyIcon, BuildingIcon } from '../Icons.jsx'
 
 // Shared dashboard for OVCAA/CAPP/APC/BOR — each reviews across every
 // college at their own workflow stage (not one scoped department/college
@@ -38,15 +39,15 @@ export default function ReviewerDash({ user, all }) {
 
       <div className="stats">
         <Stat label="Awaiting your action" value={queue.length} icon="⏳" tone="amber" accent />
-        <Stat label="In the pipeline" value={inProgress.length} icon="🔁" tone="blue" />
-        <Stat label="Approved (promoted)" value={approved.length} icon="✅" tone="green" />
-        <Stat label="Total applications" value={all.length} icon="🗂" />
+        <Stat label="In the pipeline" value={inProgress.length} icon={<RotateIcon />} tone="blue" />
+        <Stat label="Approved (promoted)" value={approved.length} icon={<CheckCircleIcon />} tone="green" />
+        <Stat label="Total applications" value={all.length} icon={<FolderIcon />} />
       </div>
 
       <div className="card mb">
         <div className="card-head"><h2>Applications awaiting your action</h2><Link to="/queue" className="btn btn-outline btn-sm">View all</Link></div>
         {queue.length === 0 ? (
-          <Empty icon="🎉" title="You're all caught up" >No applications are currently waiting for your review.</Empty>
+          <Empty icon={<PartyIcon />} title="You're all caught up">No applications are currently waiting for your review.</Empty>
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">
@@ -70,7 +71,7 @@ export default function ReviewerDash({ user, all }) {
       <div className="card">
         <div className="card-head"><h2>By college</h2></div>
         {byCollege.length === 0 ? (
-          <Empty icon="🏫" title="No submissions yet">No applications have been submitted from any college yet.</Empty>
+          <Empty icon={<BuildingIcon size={36} />} title="No submissions yet">No applications have been submitted from any college yet.</Empty>
         ) : (
           <div className="tbl-wrap">
             <table className="tbl">

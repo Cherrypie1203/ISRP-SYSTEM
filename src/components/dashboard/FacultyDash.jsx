@@ -4,6 +4,7 @@ import { stageInfo, ROLES } from '../../lib/workflow.js'
 import { computeEvaluation, nextRankTarget } from '../../lib/scoring.js'
 import { Stat, Empty, Stepper, Avatar, Progress } from '../ui.jsx'
 import { fmtDate, fmt2 } from '../../lib/format.js'
+import { PrinterIcon, PlusIcon, SendIcon, AwardIcon, FolderIcon, GraduationIcon, CheckIcon } from '../Icons.jsx'
 
 export default function FacultyDash({ user }) {
   const apps = getApplicationsByFaculty(user.id)
@@ -31,13 +32,13 @@ export default function FacultyDash({ user }) {
         <div className="flex" style={{ alignItems: 'flex-start' }}>
           <Avatar user={user} size={52} />
           <div>
-            <h1 className="page-title">Welcome, {user.name.split(' ')[0]} 👋</h1>
+            <h1 className="page-title">Welcome, {user.name.split(' ')[0]}</h1>
             <div className="sub">{user.position} · {ROLES.faculty.label}</div>
           </div>
         </div>
         <div className="flex wrap no-print">
-          <button className="btn btn-outline" onClick={() => window.print()} title="Print or save your records as PDF">🖨 Export / Print</button>
-          <Link className="btn btn-gold" to="/applications/new">＋ New Promotion Application</Link>
+          <button className="btn btn-outline" onClick={() => window.print()} title="Print or save your records as PDF"><PrinterIcon /> Export / Print</button>
+          <Link className="btn btn-gold" to="/applications/new"><PlusIcon size={16} /> New Promotion Application</Link>
         </div>
       </div>
 
@@ -75,7 +76,7 @@ export default function FacultyDash({ user }) {
       ) : ev && !next ? (
         <div className="card card-pad mb">
           <div className="muted" style={{ fontSize: '.72rem', fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase' }}>Your next milestone</div>
-          <div style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '.25rem' }}>🎓 You've reached the top rank — {ev.resultingRank}!</div>
+          <div style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '.25rem' }}><GraduationIcon size={22} /> You've reached the top rank — {ev.resultingRank}!</div>
           <div className="muted" style={{ marginTop: '.2rem' }}>Outstanding work. Maintain your record and help mentor others toward promotion.</div>
         </div>
       ) : (
@@ -88,9 +89,9 @@ export default function FacultyDash({ user }) {
       )}
 
       <div className="stats">
-        <Stat label="Active applications" value={active.length} icon="📨" tone="amber" accent />
-        <Stat label="Approved promotions" value={approved.length} icon="🏅" tone="green" />
-        <Stat label="Total applications" value={apps.length} icon="🗂" tone="blue" />
+        <Stat label="Active applications" value={active.length} icon={<SendIcon />} tone="amber" accent />
+        <Stat label="Approved promotions" value={approved.length} icon={<AwardIcon size={18} />} tone="green" />
+        <Stat label="Total applications" value={apps.length} icon={<FolderIcon />} tone="blue" />
       </div>
 
       {current && (
@@ -150,7 +151,7 @@ export default function FacultyDash({ user }) {
       ) : (
         <div className="card">
           <div className="card-head"><h2>ISRP Score Breakdown</h2></div>
-          <Empty icon="🗂" title="No applications yet"><Link to="/applications/new">Start your first promotion application →</Link></Empty>
+          <Empty icon={<FolderIcon size={36} />} title="No applications yet"><Link to="/applications/new">Start your first promotion application →</Link></Empty>
         </div>
       )}
     </>

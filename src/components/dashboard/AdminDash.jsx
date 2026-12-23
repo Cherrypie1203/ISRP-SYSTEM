@@ -4,6 +4,7 @@ import { getUsers, resetDatabase, REMOTE } from '../../lib/db.js'
 import { ROLES } from '../../lib/workflow.js'
 import { Stat, StageBadge } from '../ui.jsx'
 import HBar from './HBar.jsx'
+import { RefreshIcon, PrinterIcon, FolderIcon, CheckCircleIcon, RotateIcon, TrendingUpIcon, UsersIcon } from '../Icons.jsx'
 
 export default function AdminDash({ all }) {
   const [confirmReset, setConfirmReset] = useState(false)
@@ -49,18 +50,18 @@ export default function AdminDash({ all }) {
             <button
               className="btn btn-outline" title="Wipe all local data and restore the seeded demo state"
               onClick={() => setConfirmReset(true)}
-            >↺ Reset demo data</button>
+            ><RefreshIcon /> Reset demo data</button>
           )}
-          <button className="btn btn-outline" onClick={() => window.print()}>🖨 Export / Print</button>
+          <button className="btn btn-outline" onClick={() => window.print()}><PrinterIcon /> Export / Print</button>
           <Link className="btn btn-primary" to="/reports">Open reports →</Link>
         </div>
       </div>
       <div className="stats">
-        <Stat label="Total applications" value={all.length} icon="🗂" accent />
-        <Stat label="Approved" value={all.filter((a) => a.stage === 'approved').length} icon="✅" tone="green" />
-        <Stat label="In review" value={all.filter((a) => !['approved', 'rejected', 'draft'].includes(a.stage)).length} icon="🔁" tone="amber" />
-        <Stat label="Approval rate" value={approvalRate + '%'} icon="📈" tone="gold" />
-        <Stat label="Registered users" value={users.length} icon="👥" tone="blue" />
+        <Stat label="Total applications" value={all.length} icon={<FolderIcon />} accent />
+        <Stat label="Approved" value={all.filter((a) => a.stage === 'approved').length} icon={<CheckCircleIcon />} tone="green" />
+        <Stat label="In review" value={all.filter((a) => !['approved', 'rejected', 'draft'].includes(a.stage)).length} icon={<RotateIcon />} tone="amber" />
+        <Stat label="Approval rate" value={approvalRate + '%'} icon={<TrendingUpIcon />} tone="gold" />
+        <Stat label="Registered users" value={users.length} icon={<UsersIcon />} tone="blue" />
       </div>
 
       <div className="grid-2">

@@ -11,14 +11,16 @@ const URL = import.meta.env.VITE_SUPABASE_URL
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const MODE = import.meta.env.VITE_DATA_MODE // optional override: 'local'
 
-// upsert()/insert() default to requesting the written row back (needs a
-// matching SELECT policy), but pushRow() below only ever checks `error` —
-// it never reads the returned data. That default silently breaks any write
-// from a role with no SELECT rights on the table (e.g. `access_requests`,
-// anon-insert-only by design — was failing every real request submission
-// in remote mode until this fix). No code using this client chains
-// `.select()` after a write, so forcing minimal here is safe everywhere.
-export const supabase = URL && KEY ? createClient(URL, KEY, { global: { headers: { Prefer: 'return=minimal' } } }) : null
+// The single Supabase client for the whole app (services/supabaseClient.js
+// re-exports it). One client = one auth session: two clients on the same
+// storage key race each other's token refreshes ("Multiple GoTrueClient
+// instances" warning).
+// No global `Prefer: return=minimal` header: in supabase-js v2, insert()/
+// upsert() already return no rows unless `.select()` is chained, so writes
+// from roles without SELECT rights (e.g. anon inserting an access request)
+// work by default — and a forced header would conflict with the
+// `.select()` that documentService.js chains after its inserts.
+export const supabase = URL && KEY ? createClient(URL, KEY) : null
 export const isRemote = () => !!supabase && MODE !== 'local'
 
 // ---------- row <-> app object mapping ----------
@@ -56,6 +58,7 @@ export const rowToApp = (r) => ({
   evaluatorComments: r.evaluator_comments || [], borResolution: r.bor_resolution,
   evaluationSnapshot: r.evaluation_snapshot || null,
   createdAt: r.created_at, submittedAt: r.submitted_at,
+  privacyConsentAt: r.privacy_consent_at || null,
 })
 export const appToRow = (a) => ({
   id: a.id, faculty_id: a.facultyId, faculty_name: a.facultyName || null, employee_id: a.employeeId || null,
@@ -69,6 +72,7 @@ export const appToRow = (a) => ({
   evaluator_comments: a.evaluatorComments || [], bor_resolution: a.borResolution || null,
   evaluation_snapshot: a.evaluationSnapshot || null,
   created_at: a.createdAt || new Date().toISOString(), submitted_at: a.submittedAt || null,
+  privacy_consent_at: a.privacyConsentAt || null,
 })
 
 export const rowToNotif = (r) => ({
@@ -159,7 +163,7 @@ export function pushRow(cacheTable, obj, isNew = false) {
 // Uses a secondary client so the admin's own session is not replaced
 // by the new account's session.
 export async function createAuthUser({ email, password, name, role, deptId, college, position, employeeId, mustChangePassword = true }) {
-  const temp = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+  const temp = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'isrp-admin-signup' } })
   const { data, error } = await temp.auth.signUp({
     email, password,
     options: {

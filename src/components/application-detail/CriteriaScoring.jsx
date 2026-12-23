@@ -1,5 +1,6 @@
 import { Badge } from '../ui.jsx'
 import { fmt2 } from '../../lib/format.js'
+import { EyeIcon, FileTextIcon, ArrowRightIcon } from '../Icons.jsx'
 
 export default function CriteriaScoring({
   CRITERIA, app, draftCriteria, scoring, updScore, docsForItem, isOwner, canReview, advance, onCancelScoring,
@@ -53,9 +54,9 @@ export default function CriteriaScoring({
                           return (
                             <span key={d.id} className="flex" style={{ gap: '.3rem', alignItems: 'center' }}>
                               {fileUrl ? (
-                                <a className="btn btn-outline btn-sm" href={fileUrl} target="_blank" rel="noreferrer" title={`View ${d.name}`}>👁 View {d.name}</a>
+                                <a className="btn btn-outline btn-sm" href={fileUrl} target="_blank" rel="noreferrer" title={`View ${d.name}`}><EyeIcon size={14} /> View {d.name}</a>
                               ) : (
-                                <small className="muted">📄 {d.name} (metadata only)</small>
+                                <small className="muted"><FileTextIcon size={13} /> {d.name} (metadata only)</small>
                               )}
                               {verified && <Badge tone="green">Verified</Badge>}
                               {flaggedInvalid && <Badge tone="red">Flagged</Badge>}
@@ -76,7 +77,7 @@ export default function CriteriaScoring({
         })}
         {scoring && (
           <div className="flex mt">
-            <button className="btn btn-success" onClick={advance}>Finalize Scores → APC/USAPP</button>
+            <button className="btn btn-success" onClick={advance}>Finalize Scores <ArrowRightIcon size={15} /> APC/USAPP</button>
             <button className="btn btn-ghost" onClick={onCancelScoring}>Cancel</button>
           </div>
         )}

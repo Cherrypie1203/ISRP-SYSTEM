@@ -1,4 +1,5 @@
 import { stageInfo, buildStepper } from '../lib/workflow.js'
+import { EditIcon, LandmarkIcon, BuildingIcon, ClipboardIcon, CalculatorIcon, BarChartIcon, TrophyIcon, GraduationIcon, CheckIcon, InboxIcon } from './Icons.jsx'
 
 // Only the tone (colour) per stage lives here now; the label text comes from
 // the single source of truth in workflow.js (stageInfo().badge), so a badge
@@ -12,14 +13,14 @@ const STAGE_TONE = {
 const STAGE_OFF_WORKFLOW = { rejected: 'Rejected', returned: 'Returned' }
 
 const STAGE_ICON = {
-  draft: '📝',
-  dept_review: '🏛',
-  college_review: '🏫',
-  ovcaa_review: '🗂',
-  capp_evaluation: '🧮',
-  apc_review: '📊',
-  bor_approval: '🏆',
-  approved: '🎓',
+  draft: EditIcon,
+  dept_review: LandmarkIcon,
+  college_review: BuildingIcon,
+  ovcaa_review: ClipboardIcon,
+  capp_evaluation: CalculatorIcon,
+  apc_review: BarChartIcon,
+  bor_approval: TrophyIcon,
+  approved: GraduationIcon,
 }
 
 export function StageBadge({ stage }) {
@@ -39,9 +40,10 @@ export function Stepper({ stage }) {
       {steps.map((s, i) => {
         // the terminal "Approved" stage is a completed state, not an in-progress one
         const done = s.state === 'done' || (s.state === 'current' && s.key === 'approved')
+        const StageIcon = STAGE_ICON[s.key]
         return (
           <div key={s.key} className={`step ${done ? 'done' : s.state}`} title={s.label}>
-            <div className="num" aria-hidden="true">{done ? '✓' : (STAGE_ICON[s.key] || i + 1)}</div>
+            <div className="num" aria-hidden="true">{done ? <CheckIcon size={15} /> : StageIcon ? <StageIcon size={15} /> : i + 1}</div>
             <div className="stxt">{s.short}<small>{done ? 'Completed' : s.state === 'current' ? 'In progress' : 'Pending'}</small></div>
             {i < steps.length - 1 && <div className="bar" />}
           </div>
@@ -51,7 +53,7 @@ export function Stepper({ stage }) {
   )
 }
 
-export function Empty({ icon = '📭', title, children }) {
+export function Empty({ icon = <InboxIcon />, title, children }) {
   return (
     <div className="empty">
       <div className="big" aria-hidden="true">{icon}</div>

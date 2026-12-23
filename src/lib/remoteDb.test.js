@@ -125,6 +125,13 @@ describe('application row <-> app object mapping', () => {
   it('a missing stage defaults to draft when serializing to a row', () => {
     expect(appToRow({}).stage).toBe('draft')
   })
+
+  it('round-trips the Data Privacy consent timestamp (FR-2.9), null when absent', () => {
+    const at = '2026-01-02T00:00:00Z'
+    expect(rowToApp(appToRow({ ...appObj, privacyConsentAt: at })).privacyConsentAt).toBe(at)
+    expect(appToRow(appObj).privacy_consent_at).toBeNull()
+    expect(rowToApp({ id: 'a3' }).privacyConsentAt).toBeNull()
+  })
 })
 
 describe('notification and audit row mapping', () => {

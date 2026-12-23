@@ -1,10 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
+// Re-export of the app's single Supabase client (created in lib/remoteDb.js),
+// kept so existing imports of this module keep working.
+import { supabase } from '../lib/remoteDb.js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-export const supabase = supabaseUrl && supabaseAnonKey
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null;
-
-export const HAS_SUPABASE = !!supabase;
+export { supabase }
+export const HAS_SUPABASE = !!supabase

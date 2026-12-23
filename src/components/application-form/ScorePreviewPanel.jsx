@@ -1,5 +1,6 @@
 import { Progress } from '../ui.jsx'
 import { fmt2 } from '../../lib/format.js'
+import { CheckIcon, SaveIcon } from '../Icons.jsx'
 
 export default function ScorePreviewPanel({ ev, rankCategory, isDraft, autoSavedAt, onSubmit, onSaveDraft }) {
   return (
@@ -31,7 +32,7 @@ export default function ScorePreviewPanel({ ev, rankCategory, isDraft, autoSaved
           <div className="muted" style={{ fontSize: '.8rem' }}>Projected rank</div>
           <div className="tag-rank" style={{ fontSize: '1.15rem' }}>{ev.resultingRank}</div>
           <div className={`badge ${ev.qualifies ? 'b-green' : 'b-required'}`} style={{ marginTop: '.5rem' }}>
-            {ev.qualifies ? `✓ Qualifies for ${rankCategory}` : `Needs ${fmt2(ev.targetRankPoints - ev.grandTotal)} more pts`}
+            {ev.qualifies ? <><CheckIcon size={12} /> Qualifies for {rankCategory}</> : `Needs ${fmt2(ev.targetRankPoints - ev.grandTotal)} more pts`}
           </div>
         </div>
       </div>
@@ -43,7 +44,7 @@ export default function ScorePreviewPanel({ ev, rankCategory, isDraft, autoSaved
           Submitting routes the application to your Department/College.
           {isDraft && (
             <><br />{autoSavedAt
-              ? <>💾 Draft auto-saved at {autoSavedAt.toLocaleTimeString()}</>
+              ? <><SaveIcon size={13} /> Draft auto-saved at {autoSavedAt.toLocaleTimeString()}</>
               : 'Auto-save is on — changes save 2 s after you stop typing.'}</>
           )}
         </div>

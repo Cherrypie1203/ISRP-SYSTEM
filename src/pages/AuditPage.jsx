@@ -2,6 +2,7 @@ import { useAuth } from '../lib/auth.jsx'
 import { getAudit } from '../lib/db.js'
 import { Badge, Empty } from '../components/ui.jsx'
 import { fmtDateTime } from '../lib/format.js'
+import { ShieldIcon } from '../components/Icons.jsx'
 
 const TONE = { LOGIN: 'gray', LOGOUT: 'gray', SUBMIT: 'blue', ENDORSE: 'blue', QUALIFY: 'blue', SCORE: 'maroon', RANK: 'maroon', APPROVE: 'green', RETURN: 'red', CREATE_USER: 'amber', SAVE_DRAFT: 'gray' }
 
@@ -13,7 +14,7 @@ export default function AuditPage() {
     <>
       <div className="page-head"><div><h1>Audit Log</h1><div className="sub">Complete trail of system actions for accountability & traceability ({log.length} entries)</div></div></div>
       <div className="card">
-        {log.length === 0 ? <Empty icon="🛡" title="No audit entries yet" /> : (
+        {log.length === 0 ? <Empty icon={<ShieldIcon size={36} />} title="No audit entries yet" /> : (
           <div className="tbl-wrap">
             <table className="tbl">
               <thead><tr><th>When</th><th>User</th><th>Action</th><th>Description</th></tr></thead>

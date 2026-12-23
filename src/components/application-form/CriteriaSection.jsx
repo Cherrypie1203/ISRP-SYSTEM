@@ -1,5 +1,6 @@
 import { CRITERION_GUIDE } from '../../data/isrpConfig.js'
 import { fmt2 } from '../../lib/format.js'
+import { ChevronUpIcon, ChevronDownIcon, XIcon, AlertIcon, PlusIcon } from '../Icons.jsx'
 
 export default function CriteriaSection({ CRITERIA, form, open, setOpen, totalItems, attemptedSubmit, itemIssues, addItem, updItem, delItem }) {
   return (
@@ -24,7 +25,7 @@ export default function CriteriaSection({ CRITERIA, form, open, setOpen, totalIt
               <b>{c.code}. {c.name} <span className="muted" style={{ cursor: 'help', fontWeight: 400 }} title={guide.blurb}>ⓘ</span></b>
               <span className="flex">
                 <span className="badge b-maroon">{fmt2(sub)} pts</span>
-                <span className="muted">{isOpen ? '▲' : '▼'}</span>
+                <span className="muted">{isOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}</span>
               </span>
             </div>
             {isOpen && (
@@ -54,18 +55,18 @@ export default function CriteriaSection({ CRITERIA, form, open, setOpen, totalIt
                           <label style={{ fontSize: '.72rem' }}>Points <span className="req">*</span></label>
                           <input type="number" step="0.0001" value={it.points} onChange={(e) => updItem(c.key, it.id, { points: e.target.value })} placeholder="0" style={itemError && !(Number(it.points) > 0) ? { borderColor: 'var(--red)' } : undefined} />
                         </div>
-                        <button className="btn btn-ghost btn-sm" title="Remove" onClick={() => delItem(c.key, it.id)} style={{ color: 'var(--red)' }}>✕</button>
+                        <button className="btn btn-ghost btn-sm" title="Remove" onClick={() => delItem(c.key, it.id)} style={{ color: 'var(--red)' }} aria-label="Remove item"><XIcon size={15} /></button>
                       </div>
                       {itemError && <div className="note note-danger" style={{ marginTop: '.3rem', fontSize: '.8rem' }}>{itemError}</div>}
                       {!itemError && showMissingDoc && (
                         <div className="note note-warning" style={{ marginTop: '.3rem', fontSize: '.8rem' }}>
-                          ⚠ No supporting document linked to this item yet — attach one below and select it under "Link to accomplishment".
+                          <AlertIcon size={14} /> No supporting document linked to this item yet — attach one below and select it under "Link to accomplishment".
                         </div>
                       )}
                     </div>
                   )
                 })}
-                <button className="btn btn-outline btn-sm mt" onClick={() => addItem(c.key)}>＋ Add item</button>
+                <button className="btn btn-outline btn-sm mt" onClick={() => addItem(c.key)}><PlusIcon size={15} /> Add item</button>
                 <details style={{ marginTop: '.6rem' }}>
                   <summary className="muted" style={{ fontSize: '.8rem', cursor: 'pointer' }}>Common items for this criterion</summary>
                   <ul className="muted" style={{ fontSize: '.8rem', margin: '.4rem 0 0' }}>

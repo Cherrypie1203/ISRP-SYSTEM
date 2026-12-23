@@ -5,6 +5,7 @@ import { getApplications, getApplicationsByFaculty } from '../lib/db.js'
 import { computeEvaluation } from '../lib/scoring.js'
 import { StageBadge, Empty } from '../components/ui.jsx'
 import { fmtDate, fmt2 } from '../lib/format.js'
+import { PlusIcon, SearchIcon, FolderIcon } from '../components/Icons.jsx'
 
 const PAGE_SIZE = 10
 
@@ -87,13 +88,13 @@ export default function ApplicationsPage() {
             {filtered.length} of {apps.length} application{apps.length !== 1 ? 's' : ''}{query ? ' (filtered)' : ''}
           </div>
         </div>
-        {isOwnerScope && <Link className="btn btn-gold" to="/applications/new">＋ New Application</Link>}
+        {isOwnerScope && <Link className="btn btn-gold" to="/applications/new"><PlusIcon size={16} /> New Application</Link>}
       </div>
 
       {apps.length > 0 && (
         <div className="toolbar">
           <div className="searchbox">
-            <span className="s-ico" aria-hidden="true">🔎</span>
+            <span className="s-ico" aria-hidden="true"><SearchIcon size={15} /></span>
             <input
               type="search"
               value={query}
@@ -107,11 +108,11 @@ export default function ApplicationsPage() {
 
       <div className="card">
         {apps.length === 0 ? (
-          <Empty icon="🗂" title="No applications found">
+          <Empty icon={<FolderIcon size={36} />} title="No applications found">
             {isOwnerScope && <Link to="/applications/new">Create your first application →</Link>}
           </Empty>
         ) : filtered.length === 0 ? (
-          <Empty icon="🔎" title="No matches">Nothing matches “{query}”. Try a different search.</Empty>
+          <Empty icon={<SearchIcon size={36} />} title="No matches">Nothing matches “{query}”. Try a different search.</Empty>
         ) : (
           <>
             <div className="tbl-wrap">
